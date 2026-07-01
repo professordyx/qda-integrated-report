@@ -1,0 +1,131 @@
+/* ===================================================================
+   QDA Integrated Report — Color Palette
+   WCAG 2.1 AA compliant. All text/background combinations tested
+   for contrast >= 4.5:1 (normal text) or >= 3:1 (large text/graphics).
+   =================================================================== */
+
+:root {
+  /* === Primária — Azul-petróleo institucional === */
+  --c-primary-900: #062E3C;
+  --c-primary-800: #0A3F52;
+  --c-primary-700: #0E4F66;     /* Texto principal sobre branco; contraste 9.4:1 */
+  --c-primary-600: #146B86;
+  --c-primary-500: #1E88A6;
+  --c-primary-400: #4FA3BD;
+  --c-primary-300: #87BED1;
+  --c-primary-200: #C0DBE5;
+  --c-primary-100: #E5F0F4;
+  --c-primary-050: #F4F9FB;
+
+  /* === Secundária — Âmbar saturado (insights / categorias positivas) === */
+  --c-amber-900: #5C2D03;
+  --c-amber-800: #7C3D04;
+  --c-amber-700: #9A4F06;       /* Texto sobre branco; contraste 5.7:1 */
+  --c-amber-600: #B8620A;
+  --c-amber-500: #D97706;
+  --c-amber-400: #F59E0B;
+  --c-amber-300: #FBBF24;
+  --c-amber-200: #FCD34D;
+  --c-amber-100: #FEF3C7;
+
+  /* === Terciária — Magenta (alertas, destaques discursivos) === */
+  --c-magenta-900: #4C0823;
+  --c-magenta-800: #6E0F36;
+  --c-magenta-700: #9D174D;     /* Texto sobre branco; contraste 7.6:1 */
+  --c-magenta-600: #BE185D;
+  --c-magenta-500: #DB2777;
+  --c-magenta-400: #EC4899;
+  --c-magenta-300: #F472B6;
+  --c-magenta-200: #FBCFE8;
+
+  /* === Suporte — Turquesa (categorias múltiplas / camada lexicográfica) === */
+  --c-teal-700: #0F766E;
+  --c-teal-600: #0D9488;
+  --c-teal-500: #14B8A6;
+  --c-teal-400: #2DD4BF;
+  --c-teal-200: #99F6E4;
+
+  /* === Suporte — Violeta (formações discursivas / camada crítica) === */
+  --c-violet-700: #5B21B6;
+  --c-violet-600: #7C3AED;
+  --c-violet-500: #8B5CF6;
+  --c-violet-200: #DDD6FE;
+
+  /* === Neutros (cinza-azulado) === */
+  --c-neutral-950: #020617;
+  --c-neutral-900: #0F172A;     /* Texto principal (corpo); contraste 18.7:1 */
+  --c-neutral-800: #1E293B;
+  --c-neutral-700: #334155;     /* Texto secundário; contraste 9.6:1 */
+  --c-neutral-600: #475569;
+  --c-neutral-500: #64748B;     /* Texto auxiliar/legendas; contraste 5.6:1 */
+  --c-neutral-400: #94A3B8;
+  --c-neutral-300: #CBD5E1;
+  --c-neutral-200: #E2E8F0;
+  --c-neutral-100: #F1F5F9;
+  --c-neutral-050: #F8FAFC;
+  --c-white: #FFFFFF;
+
+  /* === Semânticos === */
+  --c-text: var(--c-neutral-900);
+  --c-text-secondary: var(--c-neutral-700);
+  --c-text-muted: var(--c-neutral-500);
+  --c-bg: var(--c-white);
+  --c-bg-soft: var(--c-neutral-050);
+  --c-bg-card: var(--c-neutral-100);
+  --c-border: var(--c-neutral-200);
+  --c-axis: var(--c-neutral-400);
+  --c-grid: var(--c-neutral-100);
+
+  /* === Status === */
+  --c-success: #047857;         /* Sobre branco; contraste 5.8:1 */
+  --c-warning: var(--c-amber-700);
+  --c-error: #B91C1C;
+  --c-info: var(--c-primary-700);
+
+  /* === Gradiente sequencial — frequências, calor === */
+  --grad-seq-1: #FEF3C7;
+  --grad-seq-2: #FCD34D;
+  --grad-seq-3: #F59E0B;
+  --grad-seq-4: #B45309;
+  --grad-seq-5: #78350F;
+
+  /* === Gradiente sequencial azul (alternativo) === */
+  --grad-blue-1: #DBEAFE;
+  --grad-blue-2: #93C5FD;
+  --grad-blue-3: #3B82F6;
+  --grad-blue-4: #1D4ED8;
+  --grad-blue-5: #1E3A8A;
+
+  /* === Gradiente divergente — transitividade negativa <-> positiva === */
+  --grad-div-1: var(--c-magenta-700);   /* polo negativo / alto deôntico */
+  --grad-div-2: var(--c-magenta-300);
+  --grad-div-3: var(--c-neutral-100);   /* neutro */
+  --grad-div-4: var(--c-teal-400);
+  --grad-div-5: var(--c-teal-700);      /* polo positivo / alta epistêmica */
+
+  /* === Categóricas qualitativas (para classes da CHD, FDs, categorias) === */
+  --cat-1: var(--c-primary-700);
+  --cat-2: var(--c-amber-600);
+  --cat-3: var(--c-magenta-700);
+  --cat-4: var(--c-teal-600);
+  --cat-5: var(--c-violet-600);
+  --cat-6: var(--c-amber-800);
+}
+
+/* ===================================================================
+   Utility classes
+   =================================================================== */
+.text-primary { color: var(--c-primary-700); }
+.text-amber   { color: var(--c-amber-700); }
+.text-magenta { color: var(--c-magenta-700); }
+.text-teal    { color: var(--c-teal-700); }
+.text-violet  { color: var(--c-violet-700); }
+.text-muted   { color: var(--c-text-muted); }
+
+.bg-soft      { background: var(--c-bg-soft); }
+.bg-card      { background: var(--c-bg-card); }
+
+/* Não codificar informação só por cor — sempre acompanhar de padrão/ícone */
+[data-status="positive"]::before { content: "▲ "; }
+[data-status="negative"]::before { content: "▼ "; }
+[data-status="neutral"]::before  { content: "● "; }

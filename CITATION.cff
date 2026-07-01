@@ -1,0 +1,148 @@
+# This CITATION.cff file follows the Citation File Format v1.2.0 specification.
+# See: https://citation-file-format.github.io/
+# GitHub renders this automatically as "Cite this repository" in the sidebar.
+
+cff-version: 1.2.0
+title: >-
+  QDA Integrated Report: skill de análise qualitativa integrada
+  para relatórios HTML
+message: >-
+  If you use this skill in academic research or in the preparation
+  of qualitative-analysis reports, please cite it as below.
+type: software
+version: 2.1.0-metodologia
+date-released: "2026-07-01"
+authors:
+  - given-names: Diocélio
+    family-names: Dornela Goulart
+    email: diocelio.goulart@educ.fdc.org.br
+    orcid: "https://orcid.org/0000-0001-5423-3596"
+    affiliation: >-
+      Fundação Dom Cabral (FDC); Pontifícia Universidade
+      Católica de Minas Gerais (PUC Minas) — Doutor em Administração,
+      tese defendida em agosto de 2025
+    website: "https://dioceliogoulart.com.br"
+repository-code: "https://github.com/professordyx/qda-integrated-report"
+url: "https://github.com/professordyx/qda-integrated-report"
+abstract: >-
+  QDA Integrated Report is a Claude (Anthropic) skill that produces
+  a single, self-contained, WCAG 2.1 AA compliant HTML report from
+  interview or focus-group transcripts. The skill integrates three
+  analytical layers: (i) lexicographic textual statistics inspired
+  by IRaMuTeQ (Reinert method), (ii) axial and selective coding
+  informed by Bardin, Krippendorff, and Mayring, and (iii) critical
+  discourse analysis differentiated across three traditions
+  (Pêcheux/Orlandi, Fairclough/Wodak, Foucault). Every inference
+  declares its mobilized tradition. The 2.0.0-metodologia revision
+  adds: (a) standardized pseudonymization conventions grounded in
+  Tracy (2020); (b) a lexical variants glossary for automated
+  multilingual transcription; (c) mandatory [conceptual reproduction]
+  marking on Layer 1 figures when the dedicated software has not been
+  executed on the corpus; (d) a reflexive note to the
+  practitioner-researcher for action research, teaching research,
+  and academic consulting contexts, grounded in Lincoln & Guba (1985)
+  and Tracy (2020); (e) on-demand loading of visualization libraries
+  (ECharts, echarts-wordcloud, Cytoscape.js, D3, Plotly); (f)
+  reusable components for bilingual parallel blocks and
+  entity-based consulting recommendation cards with 90-day / 12-month
+  / 36-month horizons in consulting deliverables. Visualization
+  defaults include IBM Plex family typography with optional Fraunces
+  for display in editorially expressive deliverables.
+keywords:
+  - qualitative research
+  - content analysis
+  - discourse analysis
+  - IRaMuTeQ
+  - ATLAS.ti
+  - MAXQDA
+  - NVivo
+  - Reinert method
+  - Bardin
+  - Krippendorff
+  - Mayring
+  - Pêcheux
+  - Fairclough
+  - Foucault
+  - Lincoln and Guba
+  - Tracy
+  - Claude
+  - Anthropic
+  - skill
+  - HTML report
+  - WCAG 2.1 AA
+  - APA 7
+  - action research
+  - practitioner researcher
+  - trustworthiness
+  - sincerity
+license: CC-BY-4.0
+license-url: "https://creativecommons.org/licenses/by/4.0/"
+
+preferred-citation:
+  type: software
+  title: >-
+    QDA Integrated Report: skill de análise qualitativa integrada
+    para relatórios HTML
+  version: 2.1.0-metodologia
+  year: 2026
+  authors:
+    - given-names: Diocélio
+      family-names: Dornela Goulart
+      affiliation: >-
+        Fundação Dom Cabral (FDC); Pontifícia Universidade
+        Católica de Minas Gerais (PUC Minas)
+  url: "https://github.com/professordyx/qda-integrated-report"
+
+references:
+  - type: article
+    title: >-
+      ALCESTE, une méthodologie d'analyse des données textuelles
+      et une application: Aurelia de Gérard de Nerval
+    authors:
+      - family-names: Reinert
+        given-names: Max
+    year: 1990
+    journal: "Bulletin de Méthodologie Sociologique"
+    volume: 26
+    issue: 1
+    start: 24
+    end: 54
+    doi: "10.1177/075910639002600103"
+  - type: article
+    title: >-
+      IRAMUTEQ: um software gratuito para análise de dados textuais
+    authors:
+      - family-names: Camargo
+        given-names: Brigido Vizeu
+      - family-names: Justo
+        given-names: Ana Maria
+    year: 2013
+    journal: "Temas em Psicologia"
+    volume: 21
+    issue: 2
+    start: 513
+    end: 518
+    doi: "10.9788/TP2013.2-16"
+  - type: book
+    title: "Naturalistic inquiry"
+    authors:
+      - family-names: Lincoln
+        given-names: Yvonna S.
+      - family-names: Guba
+        given-names: Egon G.
+    year: 1985
+    publisher:
+      name: "SAGE Publications"
+    isbn: "978-0-8039-2431-4"
+  - type: book
+    title: >-
+      Qualitative research methods: Collecting evidence, crafting
+      analysis, communicating impact
+    edition: 2
+    authors:
+      - family-names: Tracy
+        given-names: Sarah J.
+    year: 2020
+    publisher:
+      name: "Wiley-Blackwell"
+    isbn: "978-1-119-39078-7"

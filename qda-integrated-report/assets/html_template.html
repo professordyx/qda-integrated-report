@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="{{LANG}}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{REPORT_TITLE}}</title>
+<meta name="description" content="Relatório integrado de análise qualitativa: análise de conteúdo e análise de discurso a partir de transcrições de entrevistas.">
+
+<!-- Tipografia -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Serif:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<!-- Bibliotecas de visualização -->
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts-wordcloud@2/dist/echarts-wordcloud.min.js"></script>
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+
+<style>
+/* ============================================================
+   PALETA WCAG AA (inserir aqui o conteúdo de color_palette.css)
+   ============================================================ */
+{{COLOR_PALETTE_CSS}}
+
+/* ============================================================
+   RESET E BASE
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  line-height: 1.65;
+  color: var(--c-text);
+  background: var(--c-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ============================================================
+   TIPOGRAFIA
+   ============================================================ */
+h1, h2, h3, h4 {
+  font-family: 'Inter', sans-serif;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--c-primary-800);
+  letter-spacing: -0.015em;
+}
+h1 { font-size: clamp(1.875rem, 1.4rem + 1.8vw, 2.75rem); margin-block: 0 1.5rem; }
+h2 { font-size: clamp(1.5rem, 1.15rem + 1.2vw, 2rem); margin-block: 3rem 1.25rem; padding-top: 1rem; border-top: 3px solid var(--c-primary-700); }
+h3 { font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem); margin-block: 2rem 1rem; color: var(--c-primary-700); }
+h4 { font-size: 1.125rem; margin-block: 1.5rem 0.5rem; color: var(--c-text-secondary); }
+p { margin-block: 0 1rem; }
+strong { font-weight: 600; color: var(--c-text); }
+em { font-style: italic; }
+small { color: var(--c-text-muted); font-size: 0.875rem; }
+
+a {
+  color: var(--c-primary-700);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+a:hover, a:focus-visible {
+  color: var(--c-magenta-700);
+  text-decoration-thickness: 2px;
+}
+a:focus-visible {
+  outline: 3px solid var(--c-amber-500);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+blockquote, .citation-block {
+  font-family: 'IBM Plex Serif', Georgia, serif;
+  font-style: italic;
+  border-left: 4px solid var(--c-amber-500);
+  padding: 0.75rem 1.25rem;
+  margin: 1.5rem 0;
+  background: var(--c-amber-100);
+  color: var(--c-neutral-800);
+  border-radius: 0 6px 6px 0;
+}
+.kwic, code, pre, .transcript {
+  font-family: 'IBM Plex Mono', 'SF Mono', Menlo, monospace;
+  font-size: 0.9375em;
+}
+.kwic { background: var(--c-neutral-100); padding: 0.125em 0.375em; border-radius: 3px; }
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+.container {
+  width: min(100% - 2rem, 1280px);
+  margin-inline: auto;
+  padding-block: 2rem;
+}
+.prose {
+  max-width: 70ch;
+  margin-inline: auto;
+}
+.section { margin-block: 4rem; }
+.subsection { margin-block: 2rem; }
+
+/* Header */
+.report-header {
+  background: linear-gradient(135deg, var(--c-primary-800) 0%, var(--c-primary-700) 60%, var(--c-violet-700) 100%);
+  color: var(--c-white);
+  padding: 4rem 1rem 3rem;
+  margin-bottom: 3rem;
+}
+.report-header .container { padding-block: 0; }
+.report-header h1 { color: var(--c-white); margin-bottom: 0.5rem; }
+.report-header .subtitle {
+  color: var(--c-primary-100);
+  font-size: 1.125rem;
+  font-weight: 400;
+  max-width: 60ch;
+}
+.report-header .meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  margin-top: 1.5rem;
+  font-size: 0.9375rem;
+  color: var(--c-primary-100);
+}
+.report-header .meta strong { color: var(--c-white); }
+
+/* Sumário executivo */
+.exec-summary {
+  background: var(--c-bg-card);
+  border-left: 6px solid var(--c-amber-500);
+  padding: 1.75rem 2rem;
+  border-radius: 0 8px 8px 0;
+  margin-block: 2rem 3rem;
+}
+.exec-summary h2 {
+  border-top: none;
+  margin-top: 0;
+  padding-top: 0;
+  font-size: 1.25rem;
+  color: var(--c-amber-800);
+}
+.exec-summary ul { padding-left: 1.5rem; }
+.exec-summary li { margin-bottom: 0.5rem; }
+
+/* Cards */
+.card {
+  background: var(--c-bg);
+  border: 1px solid var(--c-border);
+  border-radius: 10px;
+  padding: 1.5rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+  margin-block: 1.5rem;
+}
+
+/* Tradição-tag (diferenciação epistemológica) */
+.tradition-tag {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.25rem 0.625rem;
+  border-radius: 4px;
+  margin-right: 0.5rem;
+  vertical-align: middle;
+}
+.tag-bardin       { background: var(--c-primary-100); color: var(--c-primary-800); }
+.tag-krippendorff { background: var(--c-teal-200);    color: var(--c-teal-700); }
+.tag-mayring      { background: var(--c-violet-200);  color: var(--c-violet-700); }
+.tag-pecheux      { background: var(--c-magenta-200); color: var(--c-magenta-700); }
+.tag-fairclough   { background: var(--c-amber-200);   color: var(--c-amber-800); }
+.tag-foucault     { background: var(--c-neutral-200); color: var(--c-neutral-800); }
+
+/* ============================================================
+   VISUALIZAÇÕES
+   ============================================================ */
+figure {
+  margin-block: 2rem;
+  background: var(--c-bg);
+  border: 1px solid var(--c-border);
+  border-radius: 10px;
+  padding: 1.5rem;
+}
+figure > figcaption {
+  font-size: 0.875rem;
+  color: var(--c-text-secondary);
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--c-border);
+}
+figure > figcaption strong { color: var(--c-text); }
+.chart-container {
+  width: 100%;
+  height: 480px;
+  position: relative;
+}
+.chart-container[data-mobile-height]   { height: 360px; }
+.alt-text {
+  background: var(--c-neutral-050);
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
+  margin-top: 0.75rem;
+  font-size: 0.9375rem;
+  color: var(--c-neutral-700);
+}
+.alt-text::before {
+  content: "Descrição alternativa: ";
+  font-weight: 600;
+  color: var(--c-neutral-900);
+}
+.viz-source {
+  display: block;
+  margin-top: 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--c-text-muted);
+}
+
+/* Tabelas */
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin-block: 1.5rem;
+  font-size: 0.9375rem;
+}
+th, td {
+  text-align: left;
+  padding: 0.625rem 0.875rem;
+  border-bottom: 1px solid var(--c-border);
+}
+thead th {
+  background: var(--c-primary-700);
+  color: var(--c-white);
+  font-weight: 600;
+}
+tbody tr:nth-child(even) { background: var(--c-neutral-050); }
+caption {
+  text-align: left;
+  font-style: italic;
+  color: var(--c-text-secondary);
+  padding: 0.5rem 0;
+}
+
+/* KWIC display */
+.kwic-table {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.875rem;
+}
+.kwic-table .kwic-keyword {
+  background: var(--c-amber-200);
+  font-weight: 600;
+  padding: 0 0.25rem;
+}
+
+/* Referências */
+.references ol { padding-left: 2rem; }
+.references li {
+  font-size: 0.9375rem;
+  margin-bottom: 0.875rem;
+  padding-left: 0;
+  text-indent: -1.5rem;
+  margin-left: 1.5rem;
+  line-height: 1.5;
+}
+.references em { font-style: italic; }
+
+/* Self-review (apêndice acadêmico) */
+details.self-review {
+  background: var(--c-neutral-050);
+  border: 1px solid var(--c-border);
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  margin-block: 2rem;
+}
+details.self-review summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--c-primary-800);
+}
+details.self-review[open] summary { margin-bottom: 1rem; }
+details.self-review ul { padding-left: 1.5rem; }
+details.self-review li { margin-bottom: 0.375rem; font-size: 0.9375rem; }
+
+/* Navegação */
+nav.toc {
+  background: var(--c-bg-soft);
+  border: 1px solid var(--c-border);
+  border-radius: 8px;
+  padding: 1.25rem 1.5rem;
+  margin-block: 2rem;
+}
+nav.toc h3 { margin-top: 0; font-size: 1rem; }
+nav.toc ol { padding-left: 1.5rem; margin-bottom: 0; }
+nav.toc li { margin-bottom: 0.375rem; font-size: 0.9375rem; }
+
+/* Skip link (acessibilidade) */
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 0;
+  background: var(--c-primary-700);
+  color: var(--c-white);
+  padding: 0.75rem 1rem;
+  z-index: 1000;
+  text-decoration: none;
+  font-weight: 600;
+}
+.skip-link:focus { top: 0; }
+
+/* ============================================================
+   RESPONSIVO
+   ============================================================ */
+@media (max-width: 640px) {
+  .chart-container { height: 360px; }
+  .report-header { padding: 2.5rem 1rem 2rem; }
+  figure { padding: 1rem; }
+  table { font-size: 0.875rem; }
+  th, td { padding: 0.5rem 0.625rem; }
+}
+
+/* ============================================================
+   IMPRESSÃO (apêndice acadêmico)
+   ============================================================ */
+@media print {
+  body { background: white; color: black; font-size: 11pt; }
+  .no-print, nav.toc, .skip-link { display: none !important; }
+  h1, h2, h3 { page-break-after: avoid; color: black; }
+  figure { page-break-inside: avoid; border: 1px solid #ccc; }
+  .chart-container { max-height: 14cm; }
+  a[href]:after { content: " [" attr(href) "]"; font-size: 0.85em; }
+  .report-header { background: white; color: black; border-bottom: 2px solid black; }
+  .report-header h1, .report-header .subtitle, .report-header .meta { color: black; }
+  @page { margin: 2cm; }
+}
+
+/* ============================================================
+   PREFERÊNCIAS DE MOVIMENTO REDUZIDO
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link">Pular para o conteúdo principal</a>
+
+<header class="report-header">
+  <div class="container">
+    <h1>{{REPORT_TITLE}}</h1>
+    <p class="subtitle">{{REPORT_SUBTITLE}}</p>
+    <div class="meta">
+      <span><strong>Corpus:</strong> {{CORPUS_DESCRIPTION}}</span>
+      <span><strong>Data da análise:</strong> {{ANALYSIS_DATE}}</span>
+      <span><strong>Finalidade:</strong> {{PURPOSE_LABEL}}</span>
+      <span><strong>Autor(a) da análise:</strong> {{AUTHOR_NAME}}</span>
+    </div>
+  </div>
+</header>
+
+<main id="main-content" class="container">
+
+  <!-- ============================================================
+       SUMÁRIO EXECUTIVO
+       ============================================================ -->
+  <section class="exec-summary" aria-labelledby="exec-heading">
+    <h2 id="exec-heading">Sumário executivo</h2>
+    <ul>
+      <li>{{EXEC_FINDING_1}}</li>
+      <li>{{EXEC_FINDING_2}}</li>
+      <li>{{EXEC_FINDING_3}}</li>
+    </ul>
+  </section>
+
+  <!-- ============================================================
+       NAVEGAÇÃO
+       ============================================================ -->
+  <nav class="toc" aria-label="Sumário do relatório">
+    <h3>Sumário</h3>
+    <ol>
+      <li><a href="#metodologia">Metodologia e diferenciação epistemológica</a></li>
+      <li><a href="#camada-1">Camada 1 — Estatística textual lexicográfica</a></li>
+      <li><a href="#camada-2">Camada 2 — Codificação axial e seletiva</a></li>
+      <li><a href="#camada-3">Camada 3 — Análise crítica do discurso</a></li>
+      <li><a href="#sintese">Síntese integradora</a></li>
+      <li><a href="#limitacoes">Limitações e ceticismo epistemológico</a></li>
+      <li><a href="#referencias">Referências</a></li>
+    </ol>
+  </nav>
+
+  <!-- ============================================================
+       SEÇÃO METODOLÓGICA
+       ============================================================ -->
+  <section id="metodologia" class="section" aria-labelledby="meto-heading">
+    <h2 id="meto-heading">Metodologia e diferenciação epistemológica</h2>
+    {{METHODOLOGY_CONTENT}}
+  </section>
+
+  <!-- ============================================================
+       CAMADA 1 — ESTATÍSTICA TEXTUAL
+       ============================================================ -->
+  <section id="camada-1" class="section" aria-labelledby="layer1-heading">
+    <h2 id="layer1-heading">Camada 1 — Estatística textual lexicográfica</h2>
+    <p>
+      <span class="tradition-tag tag-foucault">Inspiração: IRaMuTeQ / Reinert (1990)</span>
+      Análise lexicográfica do corpus seguindo a abordagem operacionalizada por Camargo &amp; Justo (2013).
+    </p>
+
+    {{LAYER_1_CONTENT}}
+
+    <!-- Slots para visualizações -->
+    <figure>
+      <h3>Frequências e nuvem de palavras</h3>
+      <div id="chart-wordcloud" class="chart-container" role="img" aria-label="Nuvem de palavras das formas mais frequentes do corpus"></div>
+      <p class="alt-text">{{ALT_WORDCLOUD}}</p>
+      <figcaption><strong>Fonte:</strong> {{CORPUS_SOURCE}}. Nuvem ilustrativa; leitura quantitativa primária no bar chart abaixo.</figcaption>
+    </figure>
+
+    <figure>
+      <h3>Bar chart de frequências (leitura primária)</h3>
+      <div id="chart-frequencies" class="chart-container" role="img" aria-label="Bar chart das 20 formas mais frequentes"></div>
+      <p class="alt-text">{{ALT_FREQUENCIES}}</p>
+    </figure>
+
+    <figure>
+      <h3>Análise de similitude</h3>
+      <div id="chart-similitude" class="chart-container" role="img" aria-label="Grafo de similitude entre palavras-chave"></div>
+      <p class="alt-text">{{ALT_SIMILITUDE}}</p>
+    </figure>
+
+    <figure>
+      <h3>Classificação Hierárquica Descendente — método Reinert</h3>
+      <svg id="chart-chd" class="chart-container" role="img" aria-label="Dendrograma da CHD"></svg>
+      <p class="alt-text">{{ALT_CHD}}</p>
+      <figcaption>{{CHD_CLASSES_DESCRIPTION}}</figcaption>
+    </figure>
+
+    <figure>
+      <h3>Análise Fatorial de Correspondência (AFC)</h3>
+      <div id="chart-afc" class="chart-container" role="img" aria-label="Scatter da AFC"></div>
+      <p class="alt-text">{{ALT_AFC}}</p>
+    </figure>
+  </section>
+
+  <!-- ============================================================
+       CAMADA 2 — CODIFICAÇÃO
+       ============================================================ -->
+  <section id="camada-2" class="section" aria-labelledby="layer2-heading">
+    <h2 id="layer2-heading">Camada 2 — Codificação axial e seletiva</h2>
+    <p>
+      <span class="tradition-tag tag-bardin">Tradição: Bardin (2016)</span>
+      <span class="tradition-tag tag-krippendorff">Tradição: Krippendorff (2018)</span>
+      <span class="tradition-tag tag-mayring">Tradição: Mayring (2014)</span>
+      Cada bloco analítico abaixo declara explicitamente a tradição mobilizada.
+    </p>
+
+    {{LAYER_2_CONTENT}}
+
+    <figure>
+      <h3>Mapa conceitual de códigos e categorias</h3>
+      <div id="chart-codemap" class="chart-container" role="img" aria-label="Mapa conceitual de códigos"></div>
+      <p class="alt-text">{{ALT_CODEMAP}}</p>
+    </figure>
+
+    <figure>
+      <h3>Heatmap código × documento (estilo MAXQDA Code Matrix)</h3>
+      <div id="chart-codematrix" class="chart-container" role="img" aria-label="Heatmap de códigos por documento"></div>
+      <p class="alt-text">{{ALT_CODEMATRIX}}</p>
+    </figure>
+
+    <figure>
+      <h3>Sankey de co-ocorrências (estilo ATLAS.ti)</h3>
+      <div id="chart-sankey" class="chart-container" role="img" aria-label="Diagrama Sankey de co-ocorrência de códigos"></div>
+      <p class="alt-text">{{ALT_SANKEY}}</p>
+    </figure>
+  </section>
+
+  <!-- ============================================================
+       CAMADA 3 — ANÁLISE DE DISCURSO
+       ============================================================ -->
+  <section id="camada-3" class="section" aria-labelledby="layer3-heading">
+    <h2 id="layer3-heading">Camada 3 — Análise crítica do discurso</h2>
+
+    <article class="subsection">
+      <h3>3.1 Linha francesa <span class="tradition-tag tag-pecheux">Pêcheux / Orlandi</span></h3>
+      {{LAYER_3_PECHEUX}}
+      <figure>
+        <h4>Rede de Formações Discursivas</h4>
+        <div id="chart-fd-network" class="chart-container" role="img" aria-label="Rede de formações discursivas"></div>
+        <p class="alt-text">{{ALT_FD_NETWORK}}</p>
+      </figure>
+    </article>
+
+    <article class="subsection">
+      <h3>3.2 Linha anglo-saxã crítica <span class="tradition-tag tag-fairclough">Fairclough / Wodak / van Dijk</span></h3>
+      {{LAYER_3_FAIRCLOUGH}}
+      <figure>
+        <h4>Matriz de transitividade</h4>
+        <div id="chart-transitivity" class="chart-container" role="img" aria-label="Matriz de transitividade Halliday-Fairclough"></div>
+        <p class="alt-text">{{ALT_TRANSITIVITY}}</p>
+      </figure>
+      <figure>
+        <h4>Modalidade epistêmica e deôntica</h4>
+        <div id="chart-modality" class="chart-container" role="img" aria-label="Distribuição de modalidade"></div>
+        <p class="alt-text">{{ALT_MODALITY}}</p>
+      </figure>
+    </article>
+
+    <article class="subsection">
+      <h3>3.3 Linha foucaultiana <span class="tradition-tag tag-foucault">Foucault</span></h3>
+      {{LAYER_3_FOUCAULT}}
+    </article>
+  </section>
+
+  <!-- ============================================================
+       SÍNTESE
+       ============================================================ -->
+  <section id="sintese" class="section" aria-labelledby="synth-heading">
+    <h2 id="synth-heading">Síntese integradora</h2>
+    {{SYNTHESIS_CONTENT}}
+  </section>
+
+  <!-- ============================================================
+       LIMITAÇÕES
+       ============================================================ -->
+  <section id="limitacoes" class="section" aria-labelledby="lim-heading">
+    <h2 id="lim-heading">Limitações e ceticismo epistemológico</h2>
+    {{LIMITATIONS_CONTENT}}
+  </section>
+
+  <!-- ============================================================
+       SELF-REVIEW (apenas finalidade A)
+       ============================================================ -->
+  {{SELF_REVIEW_BLOCK}}
+
+  <!-- ============================================================
+       REFERÊNCIAS
+       ============================================================ -->
+  <section id="referencias" class="section references" aria-labelledby="ref-heading">
+    <h2 id="ref-heading">Referências</h2>
+    <ol>
+      {{REFERENCES_LIST}}
+    </ol>
+  </section>
+
+</main>
+
+<footer class="container" style="border-top: 1px solid var(--c-border); padding: 2rem 1rem; margin-top: 4rem; color: var(--c-text-muted); font-size: 0.875rem;">
+  <p>{{FOOTER_TEXT}}</p>
+</footer>
+
+<script>
+/* ============================================================
+   INICIALIZAÇÃO DAS VISUALIZAÇÕES
+   Os blocos abaixo são preenchidos com os dados reais derivados
+   da análise do corpus. Comentários indicam o tipo esperado.
+   ============================================================ */
+
+// 1. NUVEM DE PALAVRAS
+{{INIT_WORDCLOUD}}
+
+// 2. BAR CHART DE FREQUÊNCIAS
+{{INIT_FREQUENCIES}}
+
+// 3. ANÁLISE DE SIMILITUDE
+{{INIT_SIMILITUDE}}
+
+// 4. CHD — DENDROGRAMA
+{{INIT_CHD}}
+
+// 5. AFC
+{{INIT_AFC}}
+
+// 6. MAPA DE CÓDIGOS
+{{INIT_CODEMAP}}
+
+// 7. HEATMAP CÓDIGO × DOCUMENTO
+{{INIT_CODEMATRIX}}
+
+// 8. SANKEY DE CO-OCORRÊNCIAS
+{{INIT_SANKEY}}
+
+// 9. REDE DE FORMAÇÕES DISCURSIVAS
+{{INIT_FD_NETWORK}}
+
+// 10. MATRIZ DE TRANSITIVIDADE
+{{INIT_TRANSITIVITY}}
+
+// 11. MODALIDADE
+{{INIT_MODALITY}}
+
+// Resize handler global
+window.addEventListener('resize', () => {
+  document.querySelectorAll('.chart-container').forEach(el => {
+    const inst = echarts.getInstanceByDom(el);
+    if (inst) inst.resize();
+  });
+});
+</script>
+
+</body>
+</html>

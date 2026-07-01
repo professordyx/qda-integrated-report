@@ -1,0 +1,125 @@
+# Formato esperado da transcrição
+
+A skill aceita transcrições nos seguintes formatos. Quanto mais estruturada a entrada, melhor a qualidade da análise.
+
+---
+
+## Formato 1 — Entrevista individual semiestruturada (recomendado)
+
+```
+ENTREVISTA: E01
+DATA: 2026-04-15
+DURAÇÃO: 47min
+ENTREVISTADO: P01 (anônimo)
+PERFIL: Diretor de inovação, indústria farmacêutica, 15 anos de experiência
+ENTREVISTADOR: Pesquisador 1
+
+[00:00:23]
+E: Para começar, gostaria que você falasse sobre como sua empresa tem implementado práticas de inovação aberta nos últimos anos.
+
+[00:00:45]
+P01: Olha, a inovação aberta para nós começou em 2019, quando percebemos que fechar tudo internamente não funcionava mais. Tínhamos dificuldade de absorver novas tecnologias, especialmente em IA. Aí começamos a fazer parcerias com startups, com universidades. Foi um processo difícil no começo porque havia muita resistência da equipe técnica.
+
+[00:01:32]
+E: Pode me dar um exemplo concreto dessa resistência?
+
+[00:01:38]
+P01: Sim. Quando trouxemos o primeiro projeto em parceria com uma startup de São Paulo, vários engenheiros sêniores aqui começaram a dizer que aquilo não ia funcionar, que a startup não tinha experiência suficiente. Tive que mediar, fazer reuniões, mostrar dados de outras empresas que tinham feito isso.
+
+[...]
+```
+
+**Elementos importantes:**
+- Cabeçalho com metadados (ID, data, duração, perfil).
+- Marcação clara de turnos: `E:` para entrevistador, `P01:` para participante (anônimo).
+- Timestamps quando disponíveis (entre colchetes).
+- Anonimização já realizada antes do envio (ou consentimento para anonimização pela skill).
+
+---
+
+## Formato 2 — Grupo focal
+
+```
+GRUPO FOCAL: GF02
+DATA: 2026-03-22
+DURAÇÃO: 90min
+PARTICIPANTES: 6 (P01 a P06)
+PERFIL DO GRUPO: Gerentes de média gestão, setor varejista
+MODERADOR: M
+
+[10:05]
+M: Hoje queremos conversar sobre como vocês têm percebido o impacto da IA generativa no trabalho de vocês. Quem quer começar?
+
+[10:06]
+P01: Eu posso. No meu caso, faz uns oito meses que comecei a usar ChatGPT diariamente para preparar relatórios. Mudou bastante minha rotina, pra falar a verdade.
+
+[10:07]
+P03: Pra mim foi diferente. Tentei umas duas vezes e não me adaptei. Acho que tem uma curva de aprendizado que eu ainda não passei.
+
+[10:08]
+M: P03, você poderia detalhar o que sentiu de mais difícil?
+
+[10:08]
+P03: Olha, é que quando eu peço alguma coisa, ele me dá uma resposta longa, e eu fico em dúvida se posso confiar. Já o P01, parece que ele entendeu rápido como filtrar.
+
+[10:09]
+P05: Eu concordo com a P03. Tenho a mesma dificuldade.
+
+[...]
+```
+
+**Elementos importantes:**
+- Identificação clara dos participantes (P01, P02, ..., M para moderador).
+- Sequência preservada das interações.
+- Sobreposições e interrupções marcadas se relevantes.
+
+---
+
+## Formato 3 — Múltiplas entrevistas concatenadas
+
+Possível submeter várias entrevistas no mesmo arquivo, separadas por delimitador claro:
+
+```
+======================================
+ENTREVISTA: E01
+[...metadados e conteúdo...]
+======================================
+
+======================================
+ENTREVISTA: E02
+[...metadados e conteúdo...]
+======================================
+```
+
+A skill detecta os delimitadores e trata cada entrevista como documento separado para fins de análise comparativa (Code Matrix Browser, especificidades por subgrupo, AFC).
+
+---
+
+## Tipos de arquivo aceitos
+
+- `.txt` (preferencial — codificação UTF-8)
+- `.docx` (a skill extrai o texto)
+- `.pdf` (a skill extrai o texto; cuidado com PDFs escaneados sem OCR)
+- `.md` (Markdown)
+
+Tamanho recomendado: até 100 mil tokens (~ 60–80 mil palavras). Acima disso, a skill alerta o usuário e propõe recortes.
+
+---
+
+## Checklist antes de enviar
+
+- [ ] Anonimização: nomes próprios, empresas e locais identificáveis foram substituídos por pseudônimos (ou autorização explícita para a skill anonimizar).
+- [ ] Codificação UTF-8 para preservar acentos.
+- [ ] Marcação de turnos consistente em toda a transcrição.
+- [ ] Metadados no cabeçalho (data, perfil, duração).
+- [ ] Termo de Consentimento Livre e Esclarecido (TCLE) já obtido dos participantes.
+- [ ] Aprovação de Comitê de Ética (CEP) quando aplicável.
+
+---
+
+## O que a skill **não** faz
+
+- Não transcreve áudio. Apenas analisa transcrição já feita.
+- Não faz tradução de língua. Se a transcrição está em PT, a análise sai em PT (a menos que você peça em outra língua na etapa de finalidade).
+- Não substitui rodada real em IRaMuTeQ, ATLAS.ti, MAXQDA ou NVivo. Para publicação acadêmica de alto rigor, recomenda-se rodar paralelamente em software dedicado e confrontar resultados.
+- Não faz análise quantitativa estatística inferencial (testes paramétricos, regressão, etc.) — para isso, exportar codificação para R/Python/SPSS.
