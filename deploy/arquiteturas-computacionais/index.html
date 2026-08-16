@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arquiteturas Computacionais — Linha do Tempo (1945–2026)</title>
+<meta name="description" content="Dashboard acadêmico sobre a evolução das arquiteturas computacionais, do mainframe às arquiteturas agênticas, com fontes verificadas em APA 7.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============ TOKENS ============ */
+:root{
+  --bg-0:#07080b;
+  --bg-1:#0c0e14;
+  --bg-2:#11141c;
+  --surface: rgba(255,255,255,0.055);
+  --surface-strong: rgba(255,255,255,0.10);
+  --surface-soft: rgba(255,255,255,0.035);
+  --border-glass: rgba(255,255,255,0.13);
+  --border-glass-top: rgba(255,255,255,0.42);
+  --ink: #f4f4f1;
+  --ink-2: #c7c6bd;
+  --muted: #8d8e97;
+  --hairline: rgba(255,255,255,0.09);
+
+  --era-1:#3987e5;  /* mainframe — azul */
+  --era-2:#d9772e;  /* tempo compartilhado — laranja */
+  --era-3:#1fae7d;  /* cliente-servidor — verde-água */
+  --era-4:#d59a00;  /* web/monolito — âmbar */
+  --era-5:#d5548a;  /* SOA/web services — magenta */
+  --era-6:#3fae55;  /* microsserviços — verde */
+  --era-7:#9085e9;  /* serverless — violeta */
+  --era-8:#e2685f;  /* agêntica — vermelho */
+
+  --good:#0ca30c;
+  --warn:#c98500;
+
+  --radius-lg: 28px;
+  --radius-md: 18px;
+  --radius-sm: 12px;
+  --font-display: "IBM Plex Serif", Georgia, serif;
+  --font-body: "IBM Plex Sans", -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", "SF Mono", monospace;
+}
+
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  background:var(--bg-0);
+  color:var(--ink);
+  font-family:var(--font-body);
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+
+/* ============ AMBIENT BACKGROUND ============ */
+.ambient{
+  position:fixed; inset:0; z-index:-1; overflow:hidden; background:var(--bg-0);
+}
+.ambient::before, .ambient::after, .blob{
+  content:""; position:absolute; border-radius:50%; filter:blur(90px); opacity:.35;
+}
+.ambient::before{
+  width:60vw;height:60vw; top:-20vw; left:-10vw; background:radial-gradient(circle, var(--era-1), transparent 70%);
+}
+.ambient::after{
+  width:55vw;height:55vw; bottom:-25vw; right:-15vw; background:radial-gradient(circle, var(--era-8), transparent 70%);
+  opacity:.25;
+}
+.blob{
+  width:40vw;height:40vw; top:35%; left:55%; background:radial-gradient(circle, var(--era-6), transparent 70%);
+  opacity:.18; animation:drift 34s ease-in-out infinite alternate;
+}
+@keyframes drift{
+  0%{ transform:translate(0,0) scale(1); }
+  100%{ transform:translate(-8vw,6vw) scale(1.15); }
+}
+.grain{
+  position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.05; mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ============ GLASS PRIMITIVE ============ */
+.glass{
+  position:relative;
+  background:linear-gradient(155deg, var(--surface-strong), var(--surface) 60%);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border:1px solid var(--border-glass);
+  border-top-color:var(--border-glass-top);
+  border-radius:var(--radius-lg);
+  box-shadow: 0 1px 1px rgba(255,255,255,.08) inset, 0 20px 50px -25px rgba(0,0,0,.65), 0 2px 12px rgba(0,0,0,.35);
+  isolation:isolate;
+}
+.glass::before{
+  content:"";
+  position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+  background:radial-gradient(480px circle at var(--mx,30%) var(--my,0%), rgba(255,255,255,.16), transparent 55%);
+  opacity:.9; transition:opacity .4s ease; z-index:1;
+}
+.glass:hover::before{ opacity:1; }
+.glass > *{ position:relative; z-index:2; }
+
+/* ============ LAYOUT SHELL ============ */
+.wrap{ max-width:1180px; margin:0 auto; padding:0 20px; }
+@media(min-width:720px){ .wrap{ padding:0 40px; } }
+
+/* ============ HEADER / NAV ============ */
+.site-header{
+  position:sticky; top:0; z-index:50; padding:10px 16px; margin:14px auto 0; max-width:min(1440px, 94vw);
+}
+.nav-inner{
+  display:flex; align-items:center; gap:14px; padding:10px 14px; border-radius:999px; max-width:100%;
+}
+.brand{ display:flex; flex-direction:column; gap:0; white-space:nowrap; padding-right:6px; flex:0 0 auto; }
+.brand strong{ font-family:var(--font-display); font-size:.95rem; letter-spacing:.02em; }
+.brand span{ font-family:var(--font-mono); font-size:.62rem; color:var(--muted); letter-spacing:.06em; }
+.nav-chips{
+  display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; padding:2px 2px;
+  mask-image:linear-gradient(90deg, transparent, black 12px, black 96%, transparent);
+  min-width:0; flex:1 1 auto;
+}
+.nav-chips::-webkit-scrollbar{ display:none; }
+.nav-chip{
+  flex:0 0 auto; font-family:var(--font-mono); font-size:.68rem; letter-spacing:.02em;
+  color:var(--ink-2); background:rgba(255,255,255,.05); border:1px solid var(--hairline);
+  padding:7px 12px; border-radius:999px; cursor:pointer; text-decoration:none; display:flex; align-items:center; gap:6px;
+  transition:.2s ease;
+}
+.nav-chip .dot{ width:7px; height:7px; border-radius:50%; background:var(--dot,#888); box-shadow:0 0 0 3px rgba(255,255,255,.05); }
+.nav-chip:hover{ background:rgba(255,255,255,.10); color:var(--ink); }
+.nav-chip.active{ background:rgba(255,255,255,.16); color:var(--ink); border-color:rgba(255,255,255,.3); }
+.nav-search{
+  margin-left:auto; flex:0 0 auto; display:flex; align-items:center; gap:6px; background:rgba(255,255,255,.05);
+  border:1px solid var(--hairline); border-radius:999px; padding:6px 12px;
+}
+.nav-search input{
+  background:transparent; border:0; outline:0; color:var(--ink); font-family:var(--font-body); font-size:.78rem; width:118px;
+}
+.nav-search input::placeholder{ color:var(--muted); }
+.nav-search svg{ width:14px; height:14px; stroke:var(--muted); flex:0 0 auto; }
+@media(max-width:640px){
+  .brand span{ display:none; }
+  .brand{ max-width:132px; overflow:hidden; }
+  .brand strong{ font-size:.82rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; display:block; }
+  .nav-search input{ width:58px; }
+  .nav-inner{ gap:8px; padding:8px 10px; }
+}
+@media(max-width:360px){
+  .nav-search input{ width:36px; }
+  .brand{ max-width:104px; }
+}
+
+/* ============ HERO ============ */
+.hero{ padding:64px 0 30px; }
+.kicker{
+  font-family:var(--font-mono); font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; color:var(--era-7);
+  display:flex; align-items:center; gap:10px; margin-bottom:18px;
+}
+.kicker::before{ content:""; width:26px; height:1px; background:var(--era-7); }
+h1.title{
+  font-family:var(--font-display); font-weight:600; font-size:clamp(2.1rem, 5.4vw, 3.6rem); line-height:1.08; margin:0 0 20px;
+  max-width:15ch;
+}
+h1.title em{ font-style:italic; color:var(--era-1); }
+.lede{
+  font-size:clamp(1rem,2vw,1.14rem); color:var(--ink-2); max-width:66ch; margin:0 0 8px;
+}
+.hero-meta{
+  display:flex; flex-wrap:wrap; gap:18px; margin-top:26px; font-family:var(--font-mono); font-size:.72rem; color:var(--muted);
+}
+.hero-meta b{ color:var(--ink-2); font-weight:500; }
+
+/* ============ STATS ============ */
+.stats{
+  display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin:30px 0 40px;
+}
+@media(min-width:720px){ .stats{ grid-template-columns:repeat(4,1fr); } }
+.stat-tile{ padding:20px 20px 18px; }
+.stat-tile .num{
+  font-family:var(--font-display); font-size:clamp(1.7rem,3.4vw,2.3rem); font-weight:600; line-height:1;
+  background:linear-gradient(120deg,var(--ink),var(--ink-2)); -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+.stat-tile .lbl{ font-family:var(--font-mono); font-size:.68rem; color:var(--muted); margin-top:8px; letter-spacing:.03em; display:block; }
+
+/* ============ MINI TIMELINE ============ */
+.mini-tl{ margin:0 0 46px; padding:26px 24px 30px; overflow-x:auto; }
+.mini-tl-head{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:22px; gap:10px; flex-wrap:wrap;}
+.mini-tl-head h2{ font-family:var(--font-display); font-size:1.05rem; font-weight:600; margin:0; }
+.mini-tl-head span{ font-family:var(--font-mono); font-size:.68rem; color:var(--muted); }
+.axis{ position:relative; height:64px; min-width:640px; }
+.axis-line{ position:absolute; left:0; right:0; top:28px; height:2px; background:linear-gradient(90deg, var(--era-1), var(--era-2), var(--era-3), var(--era-4), var(--era-5), var(--era-6), var(--era-7), var(--era-8)); border-radius:2px; opacity:.55; }
+.axis-node{ position:absolute; top:28px; transform:translate(-50%,-50%); cursor:pointer; text-align:center; }
+.axis-node .pt{ width:13px; height:13px; border-radius:50%; background:var(--c); box-shadow:0 0 0 4px rgba(255,255,255,.06), 0 0 16px -2px var(--c); margin:0 auto; transition:transform .2s ease; }
+.axis-node:hover .pt{ transform:scale(1.35); }
+.axis-node .yr{ font-family:var(--font-mono); font-size:.6rem; color:var(--muted); margin-top:10px; white-space:nowrap; }
+.axis-node .nm{ position:absolute; bottom:22px; left:50%; transform:translateX(-50%); font-family:var(--font-mono); font-size:.6rem; color:var(--ink-2); white-space:nowrap; opacity:0; transition:opacity .2s ease; pointer-events:none;}
+.axis-node:hover .nm{ opacity:1; }
+
+/* ============ SECTION HEADERS ============ */
+.section-head{ margin:70px 0 26px; }
+.section-head .kicker{ margin-bottom:10px; }
+.section-head h2{ font-family:var(--font-display); font-weight:600; font-size:clamp(1.4rem,3vw,1.9rem); margin:0 0 10px; }
+.section-head p{ color:var(--ink-2); max-width:70ch; margin:0; }
+
+/* ============ TIMELINE ============ */
+.timeline{ position:relative; padding-left:0; }
+.spine{ position:absolute; left:19px; top:6px; bottom:6px; width:2px; background:linear-gradient(var(--bg-0), rgba(255,255,255,.16) 4%, rgba(255,255,255,.16) 96%, var(--bg-0)); }
+@media(min-width:900px){ .spine{ left:27px; } }
+
+.era{ position:relative; padding-left:46px; margin-bottom:26px; scroll-margin-top:90px; }
+@media(min-width:900px){ .era{ padding-left:64px; } }
+.era-marker{
+  position:absolute; left:0; top:30px; width:40px; height:40px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-weight:600; font-size:.85rem;
+  background:var(--c); color:#0b0b0b; box-shadow:0 0 0 6px var(--bg-0), 0 0 0 7px rgba(255,255,255,.1), 0 6px 18px -6px var(--c);
+}
+@media(min-width:900px){ .era-marker{ width:54px;height:54px; font-size:1rem;} }
+
+.era-card{ padding:26px 22px 24px; }
+@media(min-width:720px){ .era-card{ padding:34px 34px 30px; } }
+.era-top{ display:flex; flex-wrap:wrap; align-items:baseline; gap:10px 16px; margin-bottom:14px; }
+.era-period{ font-family:var(--font-mono); font-size:.78rem; color:var(--c); letter-spacing:.03em; border:1px solid color-mix(in srgb, var(--c) 45%, transparent); padding:3px 10px; border-radius:999px; background:color-mix(in srgb, var(--c) 14%, transparent); }
+.era-title{ font-family:var(--font-display); font-weight:600; font-size:clamp(1.25rem,2.6vw,1.65rem); margin:0; flex:1 1 260px; }
+.era-tag{ font-family:var(--font-mono); font-size:.64rem; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; }
+
+.era-lead{ color:var(--ink-2); font-size:.98rem; max-width:78ch; }
+.era-lead b{ color:var(--ink); font-weight:600; }
+
+.era-toggle{
+  margin-top:16px; display:inline-flex; align-items:center; gap:8px; background:rgba(255,255,255,.06);
+  border:1px solid var(--hairline); color:var(--ink-2); font-family:var(--font-mono); font-size:.7rem;
+  padding:8px 14px; border-radius:999px; cursor:pointer; transition:.2s ease;
+}
+.era-toggle:hover{ background:rgba(255,255,255,.12); color:var(--ink); }
+.era-toggle svg{ width:12px;height:12px; transition:transform .25s ease; }
+.era.expanded .era-toggle svg{ transform:rotate(180deg); }
+
+.era-detail{ display:grid; grid-template-rows:0fr; transition:grid-template-rows .38s ease; }
+.era-detail-inner{ overflow:hidden; }
+.era.expanded .era-detail{ grid-template-rows:1fr; }
+.era-detail-pad{ padding-top:22px; }
+
+.sub-head{ display:flex; align-items:center; gap:8px; margin:22px 0 12px; }
+.sub-head svg{ width:15px;height:15px; stroke:var(--c); flex:0 0 auto; }
+.sub-head h3{ font-family:var(--font-mono); font-size:.72rem; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-2); margin:0; font-weight:600; }
+
+.chip-row{ display:flex; flex-wrap:wrap; gap:8px; }
+.chip{
+  font-family:var(--font-mono); font-size:.72rem; background:rgba(255,255,255,.05); border:1px solid var(--hairline);
+  padding:7px 12px; border-radius:10px; color:var(--ink-2); display:inline-flex; gap:8px; align-items:baseline;
+}
+.chip b{ color:var(--ink); font-weight:600; font-family:var(--font-body); font-size:.78rem; }
+.chip .yr{ color:var(--c); }
+
+.people-grid{ display:grid; grid-template-columns:1fr; gap:10px; }
+@media(min-width:640px){ .people-grid{ grid-template-columns:1fr 1fr; } }
+.person{
+  padding:13px 14px; border-radius:14px; background:rgba(255,255,255,.035); border:1px solid var(--hairline);
+}
+.person .name{ font-weight:600; font-size:.88rem; }
+.person .role{ color:var(--ink-2); font-size:.82rem; margin-top:3px; }
+.person .aff{ color:var(--muted); font-size:.72rem; margin-top:5px; font-family:var(--font-mono); }
+
+.org-row{ display:flex; flex-wrap:wrap; gap:8px; }
+.org{
+  display:inline-flex; align-items:center; gap:8px; padding:8px 12px; border-radius:10px; font-size:.82rem;
+  background:rgba(255,255,255,.035); border:1px solid var(--hairline); color:var(--ink-2);
+}
+.org b{ color:var(--ink); font-weight:600; }
+.badge{ font-family:var(--font-mono); font-size:.58rem; text-transform:uppercase; letter-spacing:.05em; padding:2px 7px; border-radius:999px; }
+.badge.closed{ background:rgba(226,104,95,.16); color:#f3a49c; }
+.badge.open{ background:rgba(63,174,85,.16); color:#8fdf9d; }
+.badge.acad{ background:rgba(144,133,233,.18); color:#c3bdf5; }
+
+.sources-line{ margin-top:20px; padding-top:14px; border-top:1px dashed var(--hairline); font-family:var(--font-mono); font-size:.68rem; color:var(--muted); line-height:1.7; }
+.sources-line b{ color:var(--ink-2); font-weight:600; }
+
+/* ============ FILTER ROW ============ */
+.filters{ display:flex; flex-wrap:wrap; gap:10px; margin-bottom:32px; padding:16px 18px; align-items:center; }
+.filters .flabel{ font-family:var(--font-mono); font-size:.68rem; color:var(--muted); margin-right:4px; }
+.fbtn{
+  font-family:var(--font-mono); font-size:.7rem; padding:7px 13px; border-radius:999px; cursor:pointer;
+  background:rgba(255,255,255,.05); border:1px solid var(--hairline); color:var(--ink-2); transition:.2s ease;
+}
+.fbtn:hover{ background:rgba(255,255,255,.1); }
+.fbtn.on{ background:var(--ink); color:#0b0b0b; border-color:var(--ink); }
+
+/* ============ SYNTHESIS / METHOD / LIMITS ============ */
+.prose-card{ padding:28px 24px; }
+@media(min-width:720px){ .prose-card{ padding:36px 40px; } }
+.prose-card p{ color:var(--ink-2); max-width:78ch; }
+.prose-card p b{ color:var(--ink); }
+.limits-list{ margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:12px; }
+.limits-list li{ padding:12px 14px; border-radius:12px; background:rgba(255,255,255,.035); border:1px solid var(--hairline); font-size:.86rem; color:var(--ink-2); }
+.limits-list li b{ color:var(--ink); }
+
+/* ============ REFERENCES ============ */
+.ref-panel{ padding:26px 22px; }
+@media(min-width:720px){ .ref-panel{ padding:34px 34px; } }
+.ref-toggle-wrap{ text-align:center; margin-top:10px; }
+#refList{ max-height:420px; overflow:hidden; position:relative; transition:max-height .4s ease; }
+#refList.open{ max-height:6000px; }
+#refList::after{ content:""; position:absolute; left:0; right:0; bottom:0; height:70px; background:linear-gradient(transparent, var(--bg-1)); pointer-events:none; opacity:1; transition:opacity .3s; }
+#refList.open::after{ opacity:0; }
+.ref-list-inner{ font-family:var(--font-mono); font-size:.76rem; color:var(--ink-2); line-height:1.9; }
+.ref-item{ padding-left:2em; text-indent:-2em; margin-bottom:12px; }
+.ref-item a{ color:var(--era-1); text-decoration:none; word-break:break-all; }
+.ref-item a:hover{ text-decoration:underline; }
+
+/* ============ FOOTER ============ */
+footer{ margin:70px 0 40px; padding:26px 4px; text-align:center; }
+footer p{ color:var(--muted); font-size:.76rem; font-family:var(--font-mono); max-width:60ch; margin:6px auto; }
+footer a{ color:var(--ink-2); }
+
+.top-btn{
+  position:fixed; bottom:20px; right:20px; width:44px;height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  cursor:pointer; z-index:40; opacity:0; pointer-events:none; transition:opacity .3s ease, transform .3s ease; transform:translateY(10px);
+}
+.top-btn.show{ opacity:1; pointer-events:auto; transform:translateY(0); }
+.top-btn svg{ width:18px;height:18px; stroke:var(--ink); }
+
+.hidden-by-search{ display:none !important; }
+
+@media (prefers-reduced-motion: reduce){
+  html{ scroll-behavior:auto; }
+  *{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="ambient"><div class="blob"></div></div>
+<div class="grain"></div>
+
+<header class="site-header">
+  <nav class="nav-inner glass">
+    <div class="brand"><strong>Arquiteturas&nbsp;Computacionais</strong><span>DASHBOARD · 1945–2026</span></div>
+    <div class="nav-chips" id="navChips">
+      <a class="nav-chip" data-target="era-1" style="--dot:var(--era-1)"><span class="dot"></span>Mainframe</a>
+      <a class="nav-chip" data-target="era-2" style="--dot:var(--era-2)"><span class="dot"></span>Tempo compart.</a>
+      <a class="nav-chip" data-target="era-3" style="--dot:var(--era-3)"><span class="dot"></span>Cliente-servidor</a>
+      <a class="nav-chip" data-target="era-4" style="--dot:var(--era-4)"><span class="dot"></span>Web</a>
+      <a class="nav-chip" data-target="era-5" style="--dot:var(--era-5)"><span class="dot"></span>SOA</a>
+      <a class="nav-chip" data-target="era-6" style="--dot:var(--era-6)"><span class="dot"></span>Microsserviços</a>
+      <a class="nav-chip" data-target="era-7" style="--dot:var(--era-7)"><span class="dot"></span>Serverless</a>
+      <a class="nav-chip" data-target="era-8" style="--dot:var(--era-8)"><span class="dot"></span>Agêntica</a>
+    </div>
+    <div class="nav-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="searchInput" type="text" placeholder="Buscar…" aria-label="Buscar na linha do tempo">
+    </div>
+  </nav>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <div class="kicker">Linha do tempo científica &amp; tecnológica</div>
+    <h1 class="title">Das salas de <em>mainframe</em> aos agentes de software</h1>
+    <p class="lede">Uma reconstrução, período a período, das arquiteturas computacionais dominantes entre 1945 e 2026 — sistemas emblemáticos, cientistas da computação com contribuição documentada e as organizações, proprietárias ou de código aberto, que as difundiram.</p>
+    <p class="lede">Cada alegação factual foi submetida a verificação cruzada em pelo menos duas fontes independentes sempre que a informação estava disponível publicamente; onde isso não foi possível, a limitação é declarada de forma explícita na seção correspondente ao final do documento.</p>
+    <div class="hero-meta">
+      <span><b>Metodologia:</b> pesquisa multifonte com verificação dupla</span>
+      <span><b>Citações:</b> APA 7ª edição</span>
+      <span><b>Atualizado em:</b> 16 ago. 2026</span>
+    </div>
+  </section>
+
+  <section class="stats">
+    <div class="glass stat-tile"><span class="num" data-count="81">0</span><span class="lbl">ANOS COBERTOS (1945–2026)</span></div>
+    <div class="glass stat-tile"><span class="num" data-count="8">0</span><span class="lbl">PARADIGMAS ARQUITETURAIS</span></div>
+    <div class="glass stat-tile"><span class="num" data-count="47">0</span><span class="lbl">CIENTISTAS E PESQUISADORES</span></div>
+    <div class="glass stat-tile"><span class="num" data-count="77">0</span><span class="lbl">FONTES VERIFICADAS (APA 7)</span></div>
+  </section>
+
+  <section class="mini-tl glass">
+    <div class="mini-tl-head">
+      <h2>Panorama proporcional (1945→2026)</h2>
+      <span>toque num nó para navegar</span>
+    </div>
+    <div class="axis" id="axis">
+      <div class="axis-line"></div>
+      <!-- positions computed as (startYear-1945)/81*100 -->
+      <div class="axis-node" data-target="era-1" style="left:0%; --c:var(--era-1)"><div class="nm">Mainframe</div><div class="pt"></div><div class="yr">1945</div></div>
+      <div class="axis-node" data-target="era-2" style="left:19.8%; --c:var(--era-2)"><div class="nm">Tempo compartilhado</div><div class="pt"></div><div class="yr">1961</div></div>
+      <div class="axis-node" data-target="era-3" style="left:43.2%; --c:var(--era-3)"><div class="nm">Cliente-servidor</div><div class="pt"></div><div class="yr">1980</div></div>
+      <div class="axis-node" data-target="era-4" style="left:54.3%; --c:var(--era-4)"><div class="nm">Web monolítica</div><div class="pt"></div><div class="yr">1989</div></div>
+      <div class="axis-node" data-target="era-5" style="left:65.4%; --c:var(--era-5)"><div class="nm">SOA / Web services</div><div class="pt"></div><div class="yr">1998</div></div>
+      <div class="axis-node" data-target="era-6" style="left:77.8%; --c:var(--era-6)"><div class="nm">Microsserviços</div><div class="pt"></div><div class="yr">2008</div></div>
+      <div class="axis-node" data-target="era-7" style="left:85.2%; --c:var(--era-7)"><div class="nm">Serverless</div><div class="pt"></div><div class="yr">2014</div></div>
+      <div class="axis-node" data-target="era-8" style="left:88.9%; --c:var(--era-8)"><div class="nm">Agêntica</div><div class="pt"></div><div class="yr">2017</div></div>
+    </div>
+  </section>
+
+  <section class="filters glass">
+    <span class="flabel">Filtrar organizações por natureza:</span>
+    <button class="fbtn on" data-org-filter="all">Todas</button>
+    <button class="fbtn" data-org-filter="closed">Proprietárias</button>
+    <button class="fbtn" data-org-filter="open">Código aberto</button>
+    <button class="fbtn" data-org-filter="acad">Acadêmicas/governo</button>
+    <button class="fbtn" id="expandAllBtn" style="margin-left:auto;">Expandir todas as eras</button>
+  </section>
+
+  <div class="section-head">
+    <div class="kicker">Linha do tempo detalhada</div>
+    <h2>Oito paradigmas, uma trajetória não linear</h2>
+    <p>A periodização segue critério predominantemente técnico (unidade de processamento, topologia de rede, unidade de implantação), não estritamente cronológico: os períodos se sobrepõem, e várias dessas arquiteturas permanecem em operação comercial ativa em 2026.</p>
+  </div>
+
+  <div class="timeline" id="timeline">
+    <div class="spine"></div>
+
+    <!-- ERA 1 — MAINFRAME -->
+    <article class="era" id="era-1" style="--c:var(--era-1)">
+      <div class="era-marker">01</div>
+      <div class="glass era-card">
+        <div class="era-top">
+          <span class="era-period">1945 – 1970</span>
+          <h3 class="era-title">Arquitetura de Mainframe</h3>
+          <span class="era-tag">processamento centralizado</span>
+        </div>
+        <p class="era-lead">O período compreendido entre a conclusão do ENIAC, em 1945, e o anúncio do IBM System/370, em 1970, definiu o paradigma de processamento centralizado: uma única máquina, dispendiosa e mantida em salas refrigeradas, atendia a uma organização inteira sob operação especializada (Computer History Museum, s.d.-d). O modelo dominante era o processamento em lote: cartões perfurados eram agrupados pelos operadores e executados sequencialmente, sem interação direta entre usuário e máquina. John von Neumann formalizou, em seu <i>First Draft of a Report on the EDVAC</i> de 1945, a arquitetura que armazena instruções e dados no mesmo espaço de memória, base da maioria dos computadores até hoje (IEEE Computer Society, s.d.-c). O IBM System/360, anunciado em 7 de abril de 1964, introduziu um princípio que permanece atual: a separação entre arquitetura e implementação, permitindo compatibilidade de software entre seis modelos com desempenho na razão de 50 para 1 (Computer History Museum, s.d.-a; IBM, s.d.-a). Frederick P. Brooks Jr., gerente do projeto, cunhou nesse contexto o termo "arquitetura de computadores" (IEEE Computer Society, s.d.-a). A era consolidou a computação como indústria replicável, não mais artesanato militar ou científico.</p>
+
+        <button class="era-toggle" aria-expanded="false">Ver sistemas, cientistas e organizações <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
+
+        <div class="era-detail"><div class="era-detail-inner"><div class="era-detail-pad">
+          <div class="sub-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/></svg><h3>Sistemas e marcos</h3></div>
+          <div class="chip-row">
+            <span class="chip"><b>ENIAC</b><span class="yr">1945</span></span>
+            <span class="chip"><b>EDSAC</b><span class="yr">1949</span></span>
+            <span class="chip"><b>UNIVAC I</b><span class="yr">1951</span></span>
+            <span class="chip"><b>IBM 650</b><span class="yr">1954</span></span>
+            <span class="chip"><b>FORTRAN</b><span class="yr">1957</span></span>
+            <span class="chip"><b>IBM System/360</b><span class="yr">1964</span></span>
+          </div>
+
+          <div class="sub-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg><h3>Cientistas e engenheiros</h3></div>
+          <div class="people-grid">
+            <div class="person"><div class="name">John von Neumann</div><div class="role">Formalizou a arquitetura de programa armazenado no relatório do EDVAC (1945).</div><div class="aff">Institute for Advanced Study, Princeton</div></div>
+            <div class="person"><div class="name">J. Presper Eckert</div><div class="role">Engenheiro-chefe do ENIAC; cofundador da empresa que construiu o UNIVAC.</div><div class="aff">Moore School / Eckert-Mauchly Corp.</div></div>
+            <div class="person"><div class="name">John Mauchly</div><div class="role">Propôs, em 1942, o cálculo eletrônico de alta velocidade que originou o ENIAC.</div><div class="aff">Moore School of Electrical Engineering</div></div>
+            <div class="person"><div class="name">Grace Hopper</div><div class="role">Criou o compilador A-0 (1951–52), base dos compiladores modernos.</div><div class="aff">Eckert-Mauchly Computer Corp.</div></div>
+            <div class="person"><div class="name">Gene Amdahl</div><div class="role">Arquiteto-chefe do IBM System/360, formulador posterior da "Lei de Amdahl".</div><div class="aff">IBM</div></div>
+            <div class="person"><div class="name">Frederick P. Brooks Jr.</div><div class="role">Gerente do System/360 e do OS/360; cunhou o termo "arquitetura de computadores".</div><div class="aff">IBM</div></div>
+          </div>
+
+          <div class="sub-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1m-1 4h1m4-4h1m-1 4h1"/></svg><h3>Organizações</h3></div>
+          <div class="org-row">
+            <span class="org" data-org="closed"><b>IBM</b><span class="badge closed">Proprietária</span></span>
+            <span class="org" data-org="closed"><b>Remington Rand / Sperry Rand</b><span class="badge closed">Proprietária</span></span>
+            <span class="org" data-org="acad"><b>Univ. da Pensilvânia (Moore School)</b><span class="badge acad">Acadêmica/governo</span></span>
+            <span class="org" data-org="acad"><b>Univ. de Cambridge</b><span class="badge acad">Acadêmica</span></span>
+            <span class="org" data-org="closed"><b>Control Data Corporation</b><span class="badge closed">Proprietária</span></span>
+            <span class="org" data-org="acad"><b>U.S. Army Ordnance Dept.</b><span class="badge acad">Governamental</span></span>
+          </div>
+
+          <div class="sources-line"><b>Fontes principais:</b> Computer History Museum (s.d.-a, s.d.-d); IBM (s.d.-a); IEEE Computer Society (s.d.-a, s.d.-c).</div>
+        </div></div></div>
+      </div>
+    </article>
+
+    <!-- ERA 2 — TIME-SHARING -->
+    <article class="era" id="era-2" style="--c:var(--era-2)">
+      <div class="era-marker">02</div>
+      <div class="glass era-card">
+        <div class="era-top">
+          <span class="era-period">1961 – 1980</span>
+          <h3 class="era-title">Tempo Compartilhado e Minicomputadores</h3>
+          <span class="era-tag">multiprogramação</span>
+        </div>
+        <p class="era-lead">Entre a demonstração do primeiro protótipo do CTSS, em novembro de 1961, e a consolidação dos minicomputadores de 16 bits por volta de 1980, a computação adotou o compartilhamento de tempo: múltiplos usuários, conectados por terminais, acessavam simultaneamente um único processador central que alternava entre eles por multiprogramação, substituindo a espera do processamento em lote por uso interativo (Encyclopaedia Britannica, s.d.-e). John McCarthy propusera formalmente a ideia em janeiro de 1959, e Fernando Corbató demonstrou o primeiro protótipo funcional no MIT (IEEE Computer Society, s.d.-b; Encyclopaedia Britannica, s.d.-a). Paralelamente, a série PDP da Digital Equipment Corporation ofereceu poder computacional a uma fração do custo de um mainframe, permitindo que departamentos e laboratórios possuíssem sua própria máquina pela primeira vez (Computer History Museum, s.d.-b). Esse hardware acessível abrigou o desenvolvimento do Multics e, a partir dele, do UNIX, criado por Ken Thompson e Dennis Ritchie no Bell Labs em 1969 e reescrito em linguagem C por volta de 1973 para viabilizar sua portabilidade (Multicians.org, s.d.; Encyclopaedia Britannica, s.d.-b). Financiamento da ARPA sustentou boa parte dessa pesquisa. A era gerou os conceitos de sistema operacional multiusuário e portabilidade de software que fundamentam a computação departamental.</p>
+
+        <button class="era-toggle" aria-expanded="false">Ver sistemas, cientistas e organizações <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
+
+        <div class="era-detail"><div class="era-detail-inner"><div class="era-detail-pad">
+          <div class="sub-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/></svg><h3>Sistemas e marcos</h3></div>
+          <div class="chip-row">
+            <span class="chip"><b>CTSS</b><span class="yr">1961</span></span>
+            <span class="chip"><b>DEC PDP-8</b><span class="yr">1965</span></span>
+            <span class="chip"><b>Multics</b><span class="yr">1969</span></span>
+            <span class="chip"><b>UNIX</b><span class="yr">1969</span></span>
+            <span class="chip"><b>DEC PDP-11</b><span class="yr">1970</span></span>
+            <span class="chip"><b>IBM System/370 (VM)</b><span class="yr">1972</span></span>
+          </div>
+
+          <div class="sub-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg><h3>Cientistas e engenheiros</h3></div>
+          <div class="people-grid">
+            <div class="person"><div class="name">John McCarthy</div><div class="role">Propôs formalmente o conceito de tempo compartilhado em memorando de 1959.</div><div class="aff">MIT, depois Stanford</div></div>
+            <div class="person"><div class="name">Fernando Corbató</div><div class="role">Liderou o CTSS (1961) e o Multics; A. M. Turing Award em 1990.</div><div class="aff">MIT Computation Center</div></div>
+            <div class="person"><div class="name">Ken Thompson</div><div class="role">Criou o núcleo original do UNIX em um DEC PDP-7 (1969).</div><div class="aff">Bell Telephone Laboratories</div></div>
+            <div class="person"><div class="name">Dennis Ritchie</div><div class="role">Codesenvolveu o UNIX e criou a linguagem C, que viabilizou sua portabilidade.</div><div class="aff">Bell Telephone Laboratories</div></div>
+            <div class="person"><div class="name">C. Gordon Bell</div><div class="role">Liderou a arquitetura técnica das linhas PDP-8, PDP-11 e, depois, VAX.</div><div class="aff">Digital Equipment Corporation</div></div>
+            <div class="person"><div class="name">Kenneth Olsen</div><div class="role">Cofundou a DEC (1957), pioneira comercial do minicomputador.</div><div class="aff">Digital Equipment Corporation</div></div>
+          </div>
+
+          <div class="sub-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1m-1 4h1m4-4h1m-1 4h1"/></svg><h3>Organizações</h3></div>
+          <div class="org-row">
+            <span class="org" data-org="acad"><b>MIT</b><span class="badge acad">Acadêmica</span></span>
+            <span class="org" data-org="closed"><b>Bell Telephone Laboratories (AT&amp;T)</b><span class="badge closed">Pesquisa corporativa</span></span>
+            <span class="org" data-org="closed"><b>General Electric</b><span class="badge closed">Proprietária</span></span>
+            <span class="org" data-org="closed"><b>Digital Equipment Corporation</b><span class="badge closed">Proprietária</span></span>
+            <span class="org" data-org="closed"><b>Data General</b><span class="badge closed">Proprietária</span></span>
+            <span class="org" data-org="acad"><b>ARPA / IPTO</b><span class="badge acad">Governamental</span></span>
+          </div>
+
+          <div class="sources-line"><b>Fontes principais:</b> Encyclopaedia Britannica (s.d.-a, s.d.-b, s.d.-e); IEEE Computer Society (s.d.-b); Computer History Museum (s.d.-b); Multicians.org (s.d.); McCarthy (s.d.).</div>
+        </div></div></div>
+      </div>
+    </article>
+
+    <!-- ERA 3 — CLIENT-SERVER -->
+    <article class="era" id="era-3" style="--c:var(--era-3)">
+      <div class="era-marker">03</div>
+      <div class="glass era-card">
+        <div class="era-top">
+          <span class="era-period">1980 – 1995</span>
+          <h3 class="era-title">Arquitetura Cliente-Servidor</h3>
+          <span class="era-tag">duas e três camadas</span>
+        </div>
+        <p class="era-lead">A arquitetura cliente-servidor nasceu do encontro entre duas rupturas técnicas independentes. A primeira foi a rede local: o Ethernet, concebido por Robert Metcalfe e David Boggs em 1973 no Xerox PARC e padronizado como IEEE 802.3 em 1983, permitiu que estações de trabalho individuais compartilhassem arquivos e acesso a servidores de dados (IEEE Standards Association, s.d.; Association for Computing Machinery, s.d.). A segunda foi a migração do processamento centralizado para um modelo distribuído, no qual uma estação cliente processa a interface enquanto um servidor dedicado, tipicamente um banco de dados relacional, responde a consultas SQL; a Sybase, fundada por Bob Epstein em 1984, é reconhecida como pioneira comercial desse modelo (Computer History Museum, 2013). A década seguinte consolidou a arquitetura de duas camadas (cliente e banco de dados) e, com sistemas corporativos integrados como o SAP R/3, de 1992, evoluiu para três camadas — apresentação, aplicação e dados fisicamente separados (IBM, s.d.-c). O fenômeno então chamado de <i>downsizing</i> deslocou poder computacional das salas de mainframe para redes departamentais de PCs, antecipando os padrões de camadas e middleware que a Web reaproveitaria na década seguinte.</p>
+
+        <button class="era-toggle" aria-expanded="false">Ver sistemas, cientistas e organizações <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
+
+        <div class="era-detail"><div class="era-detail-inner"><div class="era-detail-pad">
+          <div class="sub-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/></svg><h3>Sistemas e marcos</h3></div>
+          <div class="chip-row">
+            <span class="chip"><b>Ethernet / IEEE 802.3</b><span class="yr">1973–83</span></span>
+            <span class="chip"><b>Novell NetWare</b><span class="yr">1983</span></span>
+            <span class="chip"><b>Sybase SQL Server</b><span class="yr">1987</span></span>
+            <span class="chip"><b>Microsoft SQL Server 1.0</b><span class="yr">1989</span></span>
+            <span class="chip"><b>SAP R/3</b><span class="yr">1992</span></span>
+            <span class="chip"><b>Windows NT</b><span class="yr">1993</span></span>
+          </div>
+
+          <div class="sub-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg><h3>Cientistas e engenheiros</h3></div>
+          <div class="people-grid">
+            <div class="person"><div class="name">Robert Metcalfe</div><div class="role">Inventou o Ethernet (1973); ACM Turing Award (2022).</div><div class="aff">Xerox PARC, depois 3Com</div></div>
+            <div class="person"><div class="name">David Boggs</div><div class="role">Coinventor do Ethernet; construiu com Metcalfe a rede experimental de 100 nós.</div><div class="aff">Xerox PARC</div></div>
+            <div class="person"><div class="name">Bob Epstein</div><div class="role">Cofundador e coarquiteto da Sybase, pioneira do SGBD cliente-servidor.</div><div class="aff">Sybase, Inc.</div></div>
+            <div class="person"><div class="name">Larry Ellison</div><div class="role">Cofundou a Oracle (1977) e lançou o Oracle V2 (1979), primeiro SGBD relacional comercial em SQL.</div><div class="aff">Oracle Corporation</div></div>
+            <div class="person"><div class="name">Drew Major</div><div class="role">Arquiteto-chefe do NetWare: kernel, escalonador e sistema de arquivos.</div><div class="aff">Novell / SuperSet Software</div></div>
+            <div class="person"><div class="name">David Cutler</div><div class="role">Arquiteto-chefe do Windows NT; anteriormente liderou o VMS na DEC.</div><div class="aff">Microsoft Corporation</div></div>
+          </div>
+
+          <div class="sub-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1m-1 4h1m4-4h1m-1 4h1"/></svg><h3>Organizações</h3></div>
+          <div class="org-row">
+            <span class="org" data-org="closed"><b>Xerox / Xerox PARC</b><span class="badge closed">Proprietária</span></span>
+            <span class="org" data-org="closed"><b>Novell</b><span class="badge closed">Proprietária</span></span>
+            <span class="org" data-org="closed"><b>Sybase</b><span class="badge closed">Proprietária</span></span>
+            <span class="org" data-org="closed"><b>Oracle Corporation</b><span class="badge closed">Proprietária</span></span>
+            <span class="org" data-org="closed"><b>SAP AG</b><span class="badge closed">Proprietária</span></span>
+            <span class="org" data-org="closed"><b>Microsoft</b><span class="badge closed">Proprietária</span></span>
+          </div>
+
+          <div class="sources-line"><b>Fontes principais:</b> IEEE Standards Association (s.d.); Association for Computing Machinery (s.d.); Computer History Museum (2013); IBM (s.d.-c); Britannica Money (s.d.-b).</div>
+        </div></div></div>
+      </div>
+    </article>
+
+    <!-- ERA 4 — WEB / MONOLITH -->
+    <article class="era" id="era-4" style="--c:var(--era-4)">
+      <div class="era-marker">04</div>
+      <div class="glass era-card">
+        <div class="era-top">
+          <span class="era-period">1989 – 2005</span>
+          <h3 class="era-title">Arquitetura Web e Aplicações Monolíticas</h3>
+          <span class="era-tag">HTTP · HTML · monólito</span>
+        </div>
+        <p class="era-lead">Tim Berners-Lee propôs em março de 1989, no CERN, um sistema de gerenciamento de informação em hipertexto; em 1990, já com a colaboração de Robert Cailliau, escreveu o primeiro servidor (httpd) e o primeiro navegador-editor (WorldWideWeb), definindo HTTP, HTML e URI como as três tecnologias que ainda sustentam a Web (CERN, s.d.; Internet Hall of Fame, s.d.-b). Em 1993, o CERN liberou a tecnologia em domínio público, e a NCSA lançou o navegador gráfico Mosaic, criado por Marc Andreessen e Eric Bina, transformando a Web de ferramenta acadêmica em fenômeno de massa (National Center for Supercomputing Applications, s.d.). A Netscape Communications, fundada por Andreessen e Jim Clark em 1994, comercializou essa experiência com o Navigator, enquanto o servidor Apache, construído sobre o código do NCSA httpd, tornou-se o mais usado da Internet já em 1996 (EBSCO Research Starters, s.d.-a; Apache Software Foundation, s.d.). Nesse contexto, empresas da chamada era das pontocom, entre as quais a Amazon.com e o eBay, construíram sistemas monolíticos: uma única aplicação conectada diretamente a um conjunto de bancos de dados, sem separação em serviços independentes. O próprio CTO da Amazon, Werner Vogels, descreveria esse desenho original, apelidado internamente de "Obidos", como o principal fator limitante de escalabilidade da empresa por volta de 2001 (Vogels, 2006).</p>
+
+        <button class="era-toggle" aria-expanded="false">Ver sistemas, cientistas e organizações <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
+
+        <div class="era-detail"><div class="era-detail-inner"><div class="era-detail-pad">
+          <div class="sub-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/></svg><h3>Sistemas e marcos</h3></div>
+          <div class="chip-row">
+            <span class="chip"><b>WorldWideWeb + httpd</b><span class="yr">1990</span></span>
+            <span class="chip"><b>NCSA Mosaic</b><span class="yr">1993</span></span>
+            <span class="chip"><b>Netscape Navigator 1.0</b><span class="yr">1994</span></span>
+            <span class="chip"><b>Apache HTTP Server 1.0</b><span class="yr">1995</span></span>
+            <span class="chip"><b>Amazon.com ("Obidos")</b><span class="yr">1994–95</span></span>
+            <span class="chip"><b>eBay ("AuctionWeb")</b><span class="yr">1995</span></span>
+          </div>
+
+          <div class="sub-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg><h3>Cientistas e engenheiros</h3></div>
+          <div class="people-grid">
+            <div class="person"><div class="name">Tim Berners-Lee</div><div class="role">Inventou a Web; definiu HTTP, HTML e URI; fundou o W3C (1994).</div><div class="aff">CERN, depois MIT/W3C</div></div>
+            <div class="person"><div class="name">Robert Cailliau</div><div class="role">Coautor da proposta formal da Web; criou o primeiro navegador para Macintosh.</div><div class="aff">CERN</div></div>
+            <div class="person"><div class="name">Marc Andreessen</div><div class="role">Coliderou a criação do Mosaic; cofundou a Netscape (1994).</div><div class="aff">NCSA, depois Netscape</div></div>
+            <div class="person"><div class="name">Eric Bina</div><div class="role">Coautor técnico do Mosaic, responsável por sua instalação simplificada.</div><div class="aff">NCSA / Univ. de Illinois</div></div>
+            <div class="person"><div class="name">Roy Fielding</div><div class="role">Arquiteto do HTTP/1.1; membro fundador do Apache Group (1995).</div><div class="aff">University of California, Irvine</div></div>
+            <div class="person"><div class="name">Rob McCool</div><div class="role">Criou o NCSA httpd (1993), base de código do primeiro Apache.</div><div class="aff">NCSA / Univ. de Illinois</div></div>
+          </div>
+
+          <div class="sub-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1m-1 4h1m4-4h1m-1 4h1"/></svg><h3>Organizações</h3></div>
+          <div class="org-row">
+            <span class="org" data-org="acad"><b>CERN</b><span class="badge acad">Acadêmica/governo</span></span>
+            <span class="org" data-org="acad"><b>NCSA / Univ. de Illinois</b><span class="badge acad">Acadêmica/governo</span></span>
+            <span class="org" data-org="closed"><b>Netscape Communications</b><span class="badge closed">Proprietária</span></span>
+            <span class="org" data-org="open"><b>Apache Software Foundation</b><span class="badge open">Código aberto</span></span>
+            <span class="org" data-org="closed"><b>Amazon.com</b><span class="badge closed">Proprietária</span></span>
+            <span class="org" data-org="closed"><b>eBay</b><span class="badge closed">Proprietária</span></span>
+          </div>
+
+          <div class="sources-line"><b>Fontes principais:</b> CERN (s.d.); Internet Hall of Fame (s.d.-a, s.d.-b, s.d.-c); National Center for Supercomputing Applications (s.d.); EBSCO Research Starters (s.d.-a); Apache Software Foundation (s.d.); Vogels (2006).</div>
+        </div></div></div>
+      </div>
+    </article>
+
+    <!-- ERA 5 — SOA -->
+    <article class="era" id="era-5" style="--c:var(--era-5)">
+      <div class="era-marker">05</div>
+      <div class="glass era-card">
+        <div class="era-top">
+          <span class="era-period">1998 – 2010</span>
+          <h3 class="era-title">SOA, Web Services e Nuvem Inicial</h3>
+          <span class="era-tag">SOAP · REST · IaaS</span>
+        </div>
+        <p class="era-lead">O SOAP definiu, a partir de um rascunho de 1998 formalizado como W3C Note em maio de 2000, um protocolo de mensagens em XML para invocar operações remotas; o WSDL descrevia formalmente a interface de um serviço, e o UDDI propunha um diretório para publicá-los e descobri-los, formando a chamada pilha SOA, promovida por IBM, Microsoft, Oracle, SAP e Sun (W3C, 2000, 2003). Em tensão deliberada com essa complexidade, a tese de doutorado de Roy Fielding, defendida em 2000 na Universidade da Califórnia em Irvine, formalizou o REST como estilo arquitetural alternativo, apoiado em recursos endereçáveis, ausência de estado no servidor e nos verbos padrão do protocolo HTTP; passaria a dominar as interfaces públicas na década seguinte (Fielding, 2000). O mesmo período viu nascer dois modelos de negócio que se tornariam infraestrutura da era seguinte: o software como serviço multilocatário da Salesforce, fundada por Marc Benioff em 1999, e a infraestrutura sob demanda da Amazon, oferecida primeiro como API pública sobre seu catálogo de comércio eletrônico em 2002 e depois como armazenamento e computação genéricos vendidos por unidade de uso, com o Amazon S3 e o Amazon EC2, ambos de 2006 (Amazon, 2002, 2006; Salesforce, s.d.). Na prática, essas duas iniciativas provaram que capacidade computacional podia ser alugada, não apenas comprada.</p>
+
+        <button class="era-toggle" aria-expanded="false">Ver sistemas, cientistas e organizações <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
+
+        <div class="era-detail"><div class="era-detail-inner"><div class="era-detail-pad">
+          <div class="sub-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/></svg><h3>Sistemas e marcos</h3></div>
+          <div class="chip-row">
+            <span class="chip"><b>SOAP</b><span class="yr">1998–2000</span></span>
+            <span class="chip"><b>UDDI v1.0</b><span class="yr">2000</span></span>
+            <span class="chip"><b>WSDL</b><span class="yr">2001</span></span>
+            <span class="chip"><b>Salesforce SaaS</b><span class="yr">2000</span></span>
+            <span class="chip"><b>Amazon Web Services (API)</b><span class="yr">2002</span></span>
+            <span class="chip"><b>Amazon S3 / EC2</b><span class="yr">2006</span></span>
+          </div>
+
+          <div class="sub-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg><h3>Cientistas e engenheiros</h3></div>
+          <div class="people-grid">
+            <div class="person"><div class="name">Roy Fielding</div><div class="role">Formalizou o REST em sua tese de doutorado (2000).</div><div class="aff">University of California, Irvine</div></div>
+            <div class="person"><div class="name">Don Box</div><div class="role">Coautor do rascunho original do SOAP (1998) e da especificação SOAP 1.1.</div><div class="aff">DevelopMentor Inc.</div></div>
+            <div class="person"><div class="name">Marc Benioff</div><div class="role">Fundou a Salesforce (1999) e lançou o modelo comercial "fim do software".</div><div class="aff">Salesforce.com</div></div>
+            <div class="person"><div class="name">Jeff Bezos</div><div class="role">Anunciou pessoalmente o lançamento da API pública da Amazon (2002).</div><div class="aff">Amazon.com</div></div>
+            <div class="person"><div class="name">Werner Vogels</div><div class="role">Como CTO, liderou a transição da Amazon para arquitetura orientada a serviços.</div><div class="aff">Amazon.com</div></div>
+            <div class="person"><div class="name">Andy Jassy</div><div class="role">Anunciou o lançamento do Amazon S3 (2006) à frente da AWS.</div><div class="aff">Amazon Web Services</div></div>
+          </div>
+
+          <div class="sub-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1m-1 4h1m4-4h1m-1 4h1"/></svg><h3>Organizações</h3></div>
+          <div class="org-row">
+            <span class="org" data-org="closed"><b>Amazon / AWS</b><span class="badge closed">Proprietária</span></span>
+            <span class="org" data-org="closed"><b>Salesforce</b><span class="badge closed">Proprietária</span></span>
+            <span class="org" data-org="closed"><b>IBM</b><span class="badge closed">Proprietária</span></span>
+            <span class="org" data-org="closed"><b>Microsoft</b><span class="badge closed">Proprietária</span></span>
+            <span class="org" data-org="closed"><b>Oracle</b><span class="badge closed">Proprietária</span></span>
+            <span class="org" data-org="open"><b>W3C / OASIS</b><span class="badge open">Padronização, sem fins lucrativos</span></span>
+          </div>
+
+          <div class="sources-line"><b>Fontes principais:</b> W3C (2000, 2003); Fielding (2000); Amazon (2002, 2006); Salesforce (s.d.).</div>
+        </div></div></div>
+      </div>
+    </article>
+
+    <!-- ERA 6 — MICROSSERVICES -->
+    <article class="era" id="era-6" style="--c:var(--era-6)">
+      <div class="era-marker">06</div>
+      <div class="glass era-card">
+        <div class="era-top">
+          <span class="era-period">2008 – presente</span>
+          <h3 class="era-title">Microsserviços e Contêineres</h3>
+          <span class="era-tag">Docker · Kubernetes</span>
+        </div>
+        <p class="era-lead">A decomposição da aplicação monolítica em serviços pequenos, implantáveis de forma independente e responsáveis pelos próprios dados recebeu definição canônica em artigo de Martin Fowler e James Lewis publicado em 25 de março de 2014, que atribui a um workshop de arquitetos de maio de 2011 a origem do termo <i>microservices</i> (Fowler &amp; Lewis, 2014). Dois avanços tornaram essa decomposição operacionalmente viável em escala. O primeiro foi o contêiner: o Docker, apresentado publicamente por Solomon Hykes em março de 2013, empacota a aplicação e suas dependências em uma imagem portátil sobre primitivas do kernel Linux (Docker, Inc., 2024). O segundo foi a orquestração automatizada: o Kubernetes, cujo primeiro commit público data de 6 de junho de 2014, agenda e recupera cargas de trabalho em contêineres através de clusters, descendendo diretamente de uma década de sistemas internos de gestão de clusters do Google (Borg e Omega), e foi doado, já em versão 1.0, à recém-criada Cloud Native Computing Foundation em julho de 2015 (Kubernetes, 2024; Google Cloud, 2016). A Netflix, cuja migração para a nuvem começou após um incidente de corrupção de banco de dados em agosto de 2008 e se completou em janeiro de 2016, tornou-se a adotante em produção mais citada dessa arquitetura, abrindo como código aberto ferramentas de resiliência como o Chaos Monkey (Netflix, 2016; Seroter, 2012). A unidade de entrega de software deslocou-se da aplicação para o serviço, e a de infraestrutura, do servidor para o contêiner.</p>
+
+        <button class="era-toggle" aria-expanded="false">Ver sistemas, cientistas e organizações <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
+
+        <div class="era-detail"><div class="era-detail-inner"><div class="era-detail-pad">
+          <div class="sub-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/></svg><h3>Sistemas e marcos</h3></div>
+          <div class="chip-row">
+            <span class="chip"><b>Docker</b><span class="yr">2013</span></span>
+            <span class="chip"><b>"Microservices" (Fowler &amp; Lewis)</b><span class="yr">2014</span></span>
+            <span class="chip"><b>Kubernetes 1.0</b><span class="yr">2014–15</span></span>
+            <span class="chip"><b>Chaos Monkey (open source)</b><span class="yr">2012</span></span>
+            <span class="chip"><b>CNCF fundada</b><span class="yr">2015</span></span>
+            <span class="chip"><b>Migração Netflix concluída</b><span class="yr">2016</span></span>
+          </div>
+
+          <div class="sub-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg><h3>Cientistas e engenheiros</h3></div>
+          <div class="people-grid">
+            <div class="person"><div class="name">Adrian Cockcroft</div><div class="role">Liderou a migração da Netflix para nuvem/microsserviços a partir de 2007.</div><div class="aff">Netflix</div></div>
+            <div class="person"><div class="name">Martin Fowler</div><div class="role">Coautor da definição canônica de "microservices" (2014).</div><div class="aff">Thoughtworks</div></div>
+            <div class="person"><div class="name">James Lewis</div><div class="role">Coautor do artigo de 2014; popularizou o termo desde 2012.</div><div class="aff">Thoughtworks</div></div>
+            <div class="person"><div class="name">Solomon Hykes</div><div class="role">Criou e apresentou publicamente o Docker (2013).</div><div class="aff">dotCloud / Docker, Inc.</div></div>
+            <div class="person"><div class="name">Craig McLuckie</div><div class="role">Copropôs internamente o projeto que se tornaria o Kubernetes.</div><div class="aff">Google</div></div>
+            <div class="person"><div class="name">Joe Beda</div><div class="role">Cofundador e líder técnico inicial do Kubernetes (primeiro commit, jun. 2014).</div><div class="aff">Google</div></div>
+          </div>
+
+          <div class="sub-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1m-1 4h1m4-4h1m-1 4h1"/></svg><h3>Organizações</h3></div>
+          <div class="org-row">
+            <span class="org" data-org="closed"><b>Netflix</b><span class="badge closed">Proprietária</span></span>
+            <span class="org" data-org="open"><b>Docker, Inc.</b><span class="badge open">Motor em código aberto</span></span>
+            <span class="org" data-org="closed"><b>Google</b><span class="badge closed">Proprietária</span></span>
+            <span class="org" data-org="open"><b>Cloud Native Computing Foundation</b><span class="badge open">Código aberto</span></span>
+            <span class="org" data-org="closed"><b>Spotify</b><span class="badge closed">Proprietária</span></span>
+            <span class="org" data-org="closed"><b>Amazon / AWS</b><span class="badge closed">Proprietária</span></span>
+          </div>
+
+          <div class="sources-line"><b>Fontes principais:</b> Fowler &amp; Lewis (2014); Docker, Inc. (2024); Kubernetes (2024); Google Cloud (2016); Netflix (2016); Seroter (2012); Butler (2014).</div>
+        </div></div></div>
+      </div>
+    </article>
+
+    <!-- ERA 7 — SERVERLESS -->
+    <article class="era" id="era-7" style="--c:var(--era-7)">
+      <div class="era-marker">07</div>
+      <div class="glass era-card">
+        <div class="era-top">
+          <span class="era-period">2014 – presente</span>
+          <h3 class="era-title">Computação Serverless</h3>
+          <span class="era-tag">Function-as-a-Service</span>
+        </div>
+        <p class="era-lead">O marco inaugural do modelo de função como serviço é o AWS Lambda, anunciado por Marco Argenti na conferência AWS re:Invent de 13 de novembro de 2014 e disponibilizado em caráter geral em abril de 2015 (Amazon Web Services, 2014). Tecnicamente, o modelo serverless elimina a unidade "servidor" em favor de funções efêmeras e orientadas a eventos, cobradas por invocação e tempo de execução em vez de capacidade reservada, com escalonamento inteiramente gerenciado pelo provedor (Amazon Web Services, 2024). A concorrência replicou o modelo: a Microsoft lançou o Azure Functions em pré-visualização no fim de março de 2016, e o Google alcançou disponibilidade geral do Cloud Functions em julho de 2018 (Microsoft Azure, 2016). Tim Wagner, então gerente-geral do Lambda, é descrito por fonte independente como responsável direto pela proposta interna que originou o serviço, respondendo a uma observação do próprio CTO da Amazon, Werner Vogels, sobre clientes que mantinham frotas inteiras de instâncias ociosas à espera de executar funções simples (Stackery, s.d.; Vogels, 2024). Paralelamente, a Cloud Native Computing Foundation padronizou a interoperabilidade entre provedores concorrentes por meio da especificação CloudEvents, elevada à versão 1.0 em outubro de 2019 (Cloud Native Computing Foundation, 2019).</p>
+
+        <button class="era-toggle" aria-expanded="false">Ver sistemas, cientistas e organizações <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
+
+        <div class="era-detail"><div class="era-detail-inner"><div class="era-detail-pad">
+          <div class="sub-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/></svg><h3>Sistemas e marcos</h3></div>
+          <div class="chip-row">
+            <span class="chip"><b>AWS Lambda</b><span class="yr">2014–15</span></span>
+            <span class="chip"><b>Azure Functions</b><span class="yr">2016</span></span>
+            <span class="chip"><b>Google Cloud Functions</b><span class="yr">2017–18</span></span>
+            <span class="chip"><b>Kubernetes 1.0 → CNCF</b><span class="yr">2015</span></span>
+            <span class="chip"><b>CloudEvents 1.0</b><span class="yr">2019</span></span>
+          </div>
+
+          <div class="sub-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg><h3>Cientistas e engenheiros</h3></div>
+          <div class="people-grid">
+            <div class="person"><div class="name">Tim Wagner</div><div class="role">Gerente-geral do AWS Lambda; liderou tecnicamente sua construção.</div><div class="aff">Amazon Web Services</div></div>
+            <div class="person"><div class="name">Werner Vogels</div><div class="role">Articulou a motivação técnica original do Lambda.</div><div class="aff">CTO, Amazon.com</div></div>
+            <div class="person"><div class="name">Marco Argenti</div><div class="role">Anunciou publicamente o AWS Lambda na re:Invent 2014.</div><div class="aff">Amazon Web Services</div></div>
+            <div class="person"><div class="name">Dan Kohn</div><div class="role">Primeiro diretor executivo da CNCF (2016); profissionalizou sua operação.</div><div class="aff">Cloud Native Computing Foundation</div></div>
+            <div class="person"><div class="name">Chris Aniszczyk</div><div class="role">CTO da CNCF; liderou a padronização técnica do CloudEvents.</div><div class="aff">Cloud Native Computing Foundation</div></div>
+          </div>
+
+          <div class="sub-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1m-1 4h1m4-4h1m-1 4h1"/></svg><h3>Organizações</h3></div>
+          <div class="org-row">
+            <span class="org" data-org="closed"><b>Amazon Web Services</b><span class="badge closed">Proprietária</span></span>
+            <span class="org" data-org="closed"><b>Microsoft Azure</b><span class="badge closed">Proprietária</span></span>
+            <span class="org" data-org="closed"><b>Google Cloud</b><span class="badge closed">Proprietária</span></span>
+            <span class="org" data-org="open"><b>Cloud Native Computing Foundation</b><span class="badge open">Código aberto</span></span>
+            <span class="org" data-org="open"><b>Linux Foundation</b><span class="badge open">Código aberto</span></span>
+          </div>
+
+          <div class="sources-line"><b>Fontes principais:</b> Amazon Web Services (2014, 2024); Microsoft Azure (2016); Stackery (s.d.); Vogels (2024); Cloud Native Computing Foundation (2019, 2015).</div>
+        </div></div></div>
+      </div>
+    </article>
+
+    <!-- ERA 8 — AGENTIC -->
+    <article class="era" id="era-8" style="--c:var(--era-8)">
+      <div class="era-marker">08</div>
+      <div class="glass era-card">
+        <div class="era-top">
+          <span class="era-period">2017 – presente</span>
+          <h3 class="era-title">Arquiteturas Agênticas de IA</h3>
+          <span class="era-tag">Transformer · agentes · MCP</span>
+        </div>
+        <p class="era-lead">A base técnica desta era é a arquitetura Transformer, apresentada no artigo <i>Attention Is All You Need</i>, submetido ao arXiv em 12 de junho de 2017 por oito autores então vinculados ao Google Brain e ao Google Research (Vaswani et al., 2017). Ao substituir recorrência e convolução por autoatenção paralelizável, o Transformer permitiu treinar modelos em escalas antes inviáveis e tornou-se um dos artigos mais citados da ciência da computação no século XXI. Essa arquitetura possibilitou tratar modelos de linguagem como motores de raciocínio de propósito geral: o GPT-3, da OpenAI, publicado em maio de 2020 com 175 bilhões de parâmetros, demonstrou aprendizado a partir de poucos exemplos sem reajuste de parâmetros (Brown et al., 2020). Em outubro de 2022, o paradigma ReAct, de Shunyu Yao e colegas da Universidade de Princeton em colaboração com pesquisadores do Google, formalizou a intercalação entre raciocínio verbal explícito e ações executáveis sobre ferramentas externas, tornando-se referência conceitual dos agentes de IA atuais (Yao et al., 2022). Frameworks abertos operacionalizaram então esse padrão entre 2022 e 2023, entre eles LangChain, AutoGPT, AutoGen e CrewAI, até que, em 25 de novembro de 2024, a Anthropic publicasse o Model Context Protocol como padrão aberto para conectar agentes a ferramentas e fontes de dados externas (Anthropic, 2024). Não há autoria única atribuível à arquitetura agêntica: trata-se de convergência entre pesquisa em aprendizado por reforço, planejamento simbólico e processamento de linguagem natural, amplificada pela escala dos modelos pós-Transformer, e qualquer alegação de invenção isolada deve ser recebida com ceticismo.</p>
+
+        <button class="era-toggle" aria-expanded="false">Ver sistemas, cientistas e organizações <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
+
+        <div class="era-detail"><div class="era-detail-inner"><div class="era-detail-pad">
+          <div class="sub-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/></svg><h3>Sistemas e marcos</h3></div>
+          <div class="chip-row">
+            <span class="chip"><b>Transformer</b><span class="yr">2017</span></span>
+            <span class="chip"><b>GPT-3</b><span class="yr">2020</span></span>
+            <span class="chip"><b>LangChain</b><span class="yr">2022</span></span>
+            <span class="chip"><b>ReAct</b><span class="yr">2022</span></span>
+            <span class="chip"><b>AutoGPT</b><span class="yr">2023</span></span>
+            <span class="chip"><b>Model Context Protocol</b><span class="yr">2024</span></span>
+          </div>
+
+          <div class="sub-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg><h3>Cientistas e pesquisadores</h3></div>
+          <div class="people-grid">
+            <div class="person"><div class="name">Ashish Vaswani</div><div class="role">Autor líder do Transformer ("Attention Is All You Need", 2017).</div><div class="aff">Google Brain</div></div>
+            <div class="person"><div class="name">Noam Shazeer</div><div class="role">Coautor do Transformer; formulador do mecanismo de atenção multi-cabeça.</div><div class="aff">Google Brain</div></div>
+            <div class="person"><div class="name">Tom B. Brown</div><div class="role">Autor líder do artigo do GPT-3 (2020).</div><div class="aff">OpenAI</div></div>
+            <div class="person"><div class="name">Shunyu Yao</div><div class="role">Autor líder do ReAct, formalizando raciocínio intercalado com ação (2022).</div><div class="aff">Universidade de Princeton</div></div>
+            <div class="person"><div class="name">Harrison Chase</div><div class="role">Criou e publicou o LangChain como pacote aberto (out. 2022).</div><div class="aff">Robust Intelligence, à época</div></div>
+            <div class="person"><div class="name">Toran Bruce Richards</div><div class="role">Criou o AutoGPT, publicado no GitHub em março de 2023.</div><div class="aff">Significant Gravitas Ltd.</div></div>
+          </div>
+
+          <div class="sub-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1m-1 4h1m4-4h1m-1 4h1"/></svg><h3>Organizações</h3></div>
+          <div class="org-row">
+            <span class="org" data-org="closed"><b>Google / Google DeepMind</b><span class="badge closed">Proprietária, pesquisa aberta</span></span>
+            <span class="org" data-org="closed"><b>OpenAI</b><span class="badge closed">Hídrida (sem fins lucrativos + subsidiária)</span></span>
+            <span class="org" data-org="closed"><b>Anthropic</b><span class="badge closed">Public benefit corporation</span></span>
+            <span class="org" data-org="acad"><b>Universidade de Princeton</b><span class="badge acad">Acadêmica</span></span>
+            <span class="org" data-org="closed"><b>Microsoft</b><span class="badge closed">Proprietária</span></span>
+            <span class="org" data-org="open"><b>Comunidade de código aberto</b><span class="badge open">Significant Gravitas · LangChain Inc. · CrewAI</span></span>
+          </div>
+
+          <div class="sources-line"><b>Fontes principais:</b> Vaswani et al. (2017); Brown et al. (2020); Yao et al. (2022); Yao &amp; Cao (2022); Anthropic (2024); Wu et al. (2023); Google DeepMind (2023); OpenAI (2019); Fortune (2023).</div>
+        </div></div></div>
+      </div>
+    </article>
+
+  </div><!-- /timeline -->
+
+  <div class="section-head">
+    <div class="kicker">Leitura transversal</div>
+    <h2>Síntese, metodologia e limitações</h2>
+    <p>Esta seção discute o padrão observado ao longo dos oito períodos, descreve o processo de verificação factual adotado e declara explicitamente os pontos em que a corroboração dupla não foi plenamente alcançada.</p>
+  </div>
+
+  <div class="glass prose-card" style="margin-bottom:18px;">
+    <h3 style="font-family:var(--font-display); font-size:1.15rem; margin-top:0;">Um padrão pendular, não uma progressão linear</h3>
+    <p>A leitura conjunta dos oito períodos sugere um padrão pendular entre centralização e distribuição, não uma progressão linear de complexidade crescente. O mainframe centralizou o processamento; o modelo cliente-servidor e, depois, a Web distribuíram-no entre camadas; os microsserviços fragmentaram a aplicação em unidades autônomas; a computação serverless devolveu ao provedor de nuvem boa parte da responsabilidade operacional que os microsserviços haviam distribuído entre equipes. Se as arquiteturas agênticas repetem esse padrão ou inauguram uma categoria genuinamente nova permanece uma questão em aberto na literatura consultada para este dashboard.</p>
+    <p>Uma leitura, sugerida implicitamente por frameworks como o LangChain e o AutoGen, trata o agente como nova unidade de composição, equivalente ao serviço na era anterior. Outra leitura, mais cética, descreve o agente como camada de orquestração sobre APIs e microsserviços preexistentes, com um modelo de linguagem como componente de decisão adicional — mudança de interface, não necessariamente de arquitetura subjacente. Esta pesquisa não localizou consenso publicado sobre qual leitura prevalecerá. O próprio Model Context Protocol, ao padronizar a conexão entre agentes e ferramentas, admite as duas descrições: uma nova camada de integração, em posição comparável à do SOAP em 2000, ou a confirmação de que o serviço independente segue como unidade estrutural básica, agora invocado por um modelo de linguagem em vez de por outro programa (Anthropic, 2024).</p>
+  </div>
+
+  <div class="glass prose-card" style="margin-bottom:18px;">
+    <h3 style="font-family:var(--font-display); font-size:1.15rem; margin-top:0;">Nota metodológica</h3>
+    <p>O conteúdo factual deste dashboard resultou de um processo de pesquisa em duas etapas. Na primeira, buscas independentes cobriram cada período, priorizando fontes primárias (documentos originais, comunicados oficiais de lançamento, artigos científicos) e fontes secundárias especializadas: Computer History Museum, IEEE Computer Society, Encyclopaedia Britannica, ACM, W3C e CNCF, além de páginas institucionais das próprias organizações citadas. Toda data, autoria e afiliação institucional foi checada em ao menos duas fontes independentes sempre que a informação estava disponível publicamente. Na segunda etapa, uma amostra dos fatos mais centrais (datas de lançamento de sistemas emblemáticos, autoria de artigos fundadores) foi reverificada de forma independente. A Wikipédia foi utilizada apenas como verificação cruzada complementar, nunca como fonte única de uma alegação central. Nenhuma referência foi incluída sem que sua URL tivesse sido efetivamente recuperada e seu conteúdo, lido.</p>
+  </div>
+
+  <div class="glass prose-card" style="margin-bottom:60px;">
+    <h3 style="font-family:var(--font-display); font-size:1.15rem; margin-top:0;">Limitações declaradas</h3>
+    <p style="margin-bottom:16px;">Nos pontos abaixo, a corroboração dupla e independente não foi plenamente alcançada durante a pesquisa. Eles são declarados explicitamente em vez de omitidos, em conformidade com o princípio de que uma alegação sem evidência disponível deve ser sinalizada como tal.</p>
+    <ul class="limits-list">
+      <li><b>CTSS (1961):</b> a participação de Robert Jano na demonstração inicial é mencionada por apenas uma fonte consultada, sem corroboração independente.</li>
+      <li><b>Acrônimo "LAMP" (1998):</b> ano e autoria (Michael Kunze, revista <i>c't</i>) estão duplamente corroborados; o mês exato diverge entre as fontes.</li>
+      <li><b>Oracle SOA Suite (16 jan. 2006):</b> data de lançamento confirmada em apenas uma fonte recuperada nesta pesquisa.</li>
+      <li><b>Microsserviços na Spotify:</b> não foi localizada uma contagem numérica corroborada por duas fontes independentes; apenas a adoção qualitativa em grande escala está bem sustentada.</li>
+      <li><b>Azure Functions (GA, nov. 2016) e Google Cloud Functions (beta, mar. 2017):</b> o mês está corroborado; o dia específico repousa sobre uma única fonte primária em cada caso.</li>
+      <li><b>Proposta do Kubernetes a Urs Hölzle e Eric Brewer:</b> presente em apenas uma fonte; o fato mais amplo (McLuckie, Beda e Burns como cofundadores no Google em 2014) está corroborado por múltiplas fontes independentes.</li>
+    </ul>
+  </div>
+
+  <section class="glass ref-panel" id="referencias">
+    <div class="mini-tl-head">
+      <h2 style="font-family:var(--font-display); font-size:1.3rem;">Referências (APA 7ª edição)</h2>
+      <span>77 fontes, ordem alfabética</span>
+    </div>
+    <div id="refList">
+      <div class="ref-list-inner">
+        <p class="ref-item">Amazon. (2002, 16 de julho). <i>Amazon.com launches web services</i>. Amazon Press Center. <a href="https://press.aboutamazon.com/2002/7/amazon-com-launches-web-services-developers-can-now-incorporate-amazon-com-content-and-features-into-their-own-web-sites-extends-welcome-mat-for-developers" target="_blank" rel="noopener">press.aboutamazon.com</a></p>
+        <p class="ref-item">Amazon. (2006, 14 de março). <i>Amazon Web Services launches</i>. Amazon Press Center. <a href="https://press.aboutamazon.com/2006/3/amazon-web-services-launches" target="_blank" rel="noopener">press.aboutamazon.com</a></p>
+        <p class="ref-item">Amazon Web Services. (2014, 13 de novembro). <i>Amazon Web Services announces AWS Lambda</i> [Press release]. <a href="https://press.aboutamazon.com/2014/11/amazon-web-services-announces-aws-lambda" target="_blank" rel="noopener">press.aboutamazon.com</a></p>
+        <p class="ref-item">Amazon Web Services. (2024, novembro). <i>AWS Lambda turns ten: The first decade of serverless innovation</i>. AWS News Blog. <a href="https://aws.amazon.com/blogs/aws/aws-lambda-turns-ten-the-first-decade-of-serverless-innovation" target="_blank" rel="noopener">aws.amazon.com</a></p>
+        <p class="ref-item">Anthropic. (2024, 25 de novembro). <i>Introducing the Model Context Protocol</i>. Anthropic News. <a href="https://www.anthropic.com/news/model-context-protocol" target="_blank" rel="noopener">anthropic.com</a></p>
+        <p class="ref-item">Apache Software Foundation. (s.d.). <i>About the Apache HTTP Server Project</i>. <a href="https://httpd.apache.org/ABOUT_APACHE.html" target="_blank" rel="noopener">httpd.apache.org</a></p>
+        <p class="ref-item">Apple. (2025, 9 de junho). <i>Apple introduces a delightful and elegant new software design</i>. Apple Newsroom. <a href="https://www.apple.com/newsroom/2025/06/apple-introduces-a-delightful-and-elegant-new-software-design/" target="_blank" rel="noopener">apple.com/newsroom</a></p>
+        <p class="ref-item">Association for Computing Machinery. (s.d.). <i>Robert Melancton Metcalfe</i> [Perfil de premiação]. ACM Awards. <a href="https://awards.acm.org/award-recipients/metcalfe_3968158" target="_blank" rel="noopener">awards.acm.org</a></p>
+        <p class="ref-item">Berners-Lee, T. (1989). <i>Information management: A proposal</i>. CERN. <a href="http://info.cern.ch/Proposal.html" target="_blank" rel="noopener">info.cern.ch</a></p>
+        <p class="ref-item">Britannica Money. (s.d.-a). <i>Amazon | E-commerce, Amazon Web Services, history, &amp; facts</i>. Encyclopaedia Britannica. <a href="https://www.britannica.com/money/Amazoncom" target="_blank" rel="noopener">britannica.com</a></p>
+        <p class="ref-item">Britannica Money. (s.d.-b). <i>Larry Ellison | Oracle cofounder, AI advocate, &amp; media investor</i>. Encyclopaedia Britannica. <a href="https://www.britannica.com/money/Larry-Ellison" target="_blank" rel="noopener">britannica.com</a></p>
+        <p class="ref-item">Brown, T. B., Mann, B., Ryder, N., Subbiah, M., Kaplan, J., Dhariwal, P., Neelakantan, A., Shyam, P., Sastry, G., Askell, A., Agarwal, S., Herbert-Voss, A., Krueger, G., Henighan, T., Child, R., Ramesh, A., Ziegler, D. M., Wu, J., Winter, C., Hesse, C., … Amodei, D. (2020). <i>Language models are few-shot learners</i>. arXiv. <a href="https://arxiv.org/abs/2005.14165" target="_blank" rel="noopener">arxiv.org/abs/2005.14165</a></p>
+        <p class="ref-item">Butler, B. (2014, 7 de janeiro). Adrian Cockcroft, who helped build Netflix's all-in cloud strategy, is becoming a VC. <i>Network World</i>. <a href="https://www.networkworld.com/article/747598/adrian-cockcroft-who-helped-build-netflix-s-all-in-cloud-strategy-is-becoming-a-vc.html" target="_blank" rel="noopener">networkworld.com</a></p>
+        <p class="ref-item">CERN. (s.d.). <i>A short history of the web</i>. <a href="https://home.cern/science/computing/birth-web/short-history-web" target="_blank" rel="noopener">home.cern</a></p>
+        <p class="ref-item">Cloud Native Computing Foundation. (2015, 21 de junho). <i>New Cloud Native Computing Foundation to drive alignment among container technologies</i>. <a href="https://www.cncf.io/announcements/2015/06/21/new-cloud-native-computing-foundation-to-drive-alignment-among-container-technologies/" target="_blank" rel="noopener">cncf.io</a></p>
+        <p class="ref-item">Cloud Native Computing Foundation. (2019, 28 de outubro). <i>Serverless specification CloudEvents reaches version 1.0</i>. <a href="https://www.cncf.io/announcements/2019/10/28/serverless-specification-cloudevents-reaches-version-1-0/" target="_blank" rel="noopener">cncf.io</a></p>
+        <p class="ref-item">Computer History Museum. (s.d.-a). <i>April 7: IBM announces "System 360" computer family</i>. This Day in History. <a href="https://www.computerhistory.org/tdih/april/7/" target="_blank" rel="noopener">computerhistory.org</a></p>
+        <p class="ref-item">Computer History Museum. (s.d.-b). <i>DEC's blockbuster: The PDP-8</i>. CHM Revolution. <a href="https://www.computerhistory.org/revolution/minicomputers/11/331" target="_blank" rel="noopener">computerhistory.org</a></p>
+        <p class="ref-item">Computer History Museum. (s.d.-c). <i>EDSAC</i>. CHM Revolution. <a href="https://www.computerhistory.org/revolution/birth-of-the-computer/4/95" target="_blank" rel="noopener">computerhistory.org</a></p>
+        <p class="ref-item">Computer History Museum. (s.d.-d). <i>ENIAC</i>. CHM Revolution. <a href="https://www.computerhistory.org/revolution/birth-of-the-computer/4/78" target="_blank" rel="noopener">computerhistory.org</a></p>
+        <p class="ref-item">Computer History Museum. (s.d.-e). <i>Ethernet</i>. CHM Revolution. <a href="https://www.computerhistory.org/revolution/networking/19/381" target="_blank" rel="noopener">computerhistory.org</a></p>
+        <p class="ref-item">Computer History Museum. (s.d.-f). <i>IBM System/360</i>. CHM Revolution. <a href="https://www.computerhistory.org/revolution/mainframe-computers/7/161" target="_blank" rel="noopener">computerhistory.org</a></p>
+        <p class="ref-item">Computer History Museum. (s.d.-g). <i>Novell NetWare</i>. CHM Revolution. <a href="https://www.computerhistory.org/revolution/networking/19/382/2134" target="_blank" rel="noopener">computerhistory.org</a></p>
+        <p class="ref-item">Computer History Museum. (2013). <i>RDBMS workshop: Technology in the 1980s and 1990s</i> [Transcrição]. <a href="https://archive.computerhistory.org/resources/access/text/2013/05/102658268-05-01-acc.pdf" target="_blank" rel="noopener">archive.computerhistory.org</a></p>
+        <p class="ref-item">Computer History Museum. (2024). <i>In memoriam: Gordon Bell (1934–2024)</i>. CHM Blog. <a href="https://computerhistory.org/blog/in-memoriam-gordon-bell-1934-2024/" target="_blank" rel="noopener">computerhistory.org</a></p>
+        <p class="ref-item">Docker, Inc. (2024). <i>11 years of Docker: Shaping the next decade of development</i>. Docker Blog. <a href="https://www.docker.com/blog/docker-11-year-anniversary/" target="_blank" rel="noopener">docker.com</a></p>
+        <p class="ref-item">EBSCO Research Starters. (s.d.-a). <i>Release of Netscape Navigator 1.0</i>. <a href="https://www.ebsco.com/research-starters/computer-science/release-netscape-navigator-10" target="_blank" rel="noopener">ebsco.com</a></p>
+        <p class="ref-item">EBSCO Research Starters. (s.d.-b). <i>UNIVAC I becomes the first commercial electronic computer</i>. <a href="https://www.ebsco.com/research-starters/history/univac-i-becomes-first-commercial-electronic-computer" target="_blank" rel="noopener">ebsco.com</a></p>
+        <p class="ref-item">eBay Inc. (s.d.). <i>Our history</i>. <a href="https://www.ebayinc.com/company/our-history/" target="_blank" rel="noopener">ebayinc.com</a></p>
+        <p class="ref-item">Encyclopaedia Britannica. (s.d.-a). <i>Fernando José Corbató</i>. <a href="https://www.britannica.com/biography/Fernando-Jose-Corbato" target="_blank" rel="noopener">britannica.com</a></p>
+        <p class="ref-item">Encyclopaedia Britannica. (s.d.-b). <i>Kenneth Lane Thompson</i>. <a href="https://www.britannica.com/biography/Kenneth-Lane-Thompson" target="_blank" rel="noopener">britannica.com</a></p>
+        <p class="ref-item">Encyclopaedia Britannica. (s.d.-c). <i>Marc Andreessen</i>. <a href="https://britannica.com/print/article/23924" target="_blank" rel="noopener">britannica.com</a></p>
+        <p class="ref-item">Encyclopaedia Britannica. (s.d.-d). <i>Tim Berners-Lee</i>. <a href="https://www.britannica.com/biography/Tim-Berners-Lee" target="_blank" rel="noopener">britannica.com</a></p>
+        <p class="ref-item">Encyclopaedia Britannica. (s.d.-e). <i>Time-sharing and minicomputers</i>. <a href="https://www.britannica.com/technology/computer/Time-sharing-and-minicomputers" target="_blank" rel="noopener">britannica.com</a></p>
+        <p class="ref-item">Fielding, R. T. (2000). <i>Architectural styles and the design of network-based software architectures</i> [Tese de doutorado, University of California, Irvine]. <a href="https://www.ics.uci.edu/~fielding/pubs/dissertation/top.htm" target="_blank" rel="noopener">ics.uci.edu</a></p>
+        <p class="ref-item">Fortune. (2023, 15 de abril). What are BabyAGI and AutoGPT, the new A.I. tools Silicon Valley is buzzing about? <a href="https://fortune.com/2023/04/15/babyagi-autogpt-openai-gpt-4-autonomous-assistant-agi/" target="_blank" rel="noopener">fortune.com</a></p>
+        <p class="ref-item">Fowler, M., &amp; Lewis, J. (2014, 25 de março). <i>Microservices: A definition of this new architectural term</i>. martinfowler.com. <a href="https://martinfowler.com/articles/microservices.html" target="_blank" rel="noopener">martinfowler.com</a></p>
+        <p class="ref-item">Google Cloud. (2016, 23 de julho). <i>From Google to the world: The Kubernetes origin story</i>. <a href="https://cloud.google.com/blog/products/containers-kubernetes/from-google-to-the-world-the-kubernetes-origin-story" target="_blank" rel="noopener">cloud.google.com</a></p>
+        <p class="ref-item">Google DeepMind. (2023, 20 de abril). <i>Announcing Google DeepMind</i>. <a href="https://deepmind.google/blog/announcing-google-deepmind/" target="_blank" rel="noopener">deepmind.google</a></p>
+        <p class="ref-item">IBM. (s.d.-a). <i>The IBM System/360</i>. <a href="https://www.ibm.com/history/system-360" target="_blank" rel="noopener">ibm.com</a></p>
+        <p class="ref-item">IBM. (s.d.-b). <i>The history of Kubernetes</i>. IBM Think. <a href="https://www.ibm.com/think/topics/kubernetes-history" target="_blank" rel="noopener">ibm.com</a></p>
+        <p class="ref-item">IBM. (s.d.-c). <i>What is three-tier architecture?</i> IBM Think. <a href="https://www.ibm.com/think/topics/three-tier-architecture" target="_blank" rel="noopener">ibm.com</a></p>
+        <p class="ref-item">IEEE Computer Society. (s.d.-a). <i>Frederick P. Brooks Jr.</i> Computer Pioneers. <a href="https://history.computer.org/pioneers/brooks.html" target="_blank" rel="noopener">history.computer.org</a></p>
+        <p class="ref-item">IEEE Computer Society. (s.d.-b). <i>John McCarthy</i>. Computer Pioneers. <a href="https://history.computer.org/pioneers/mccarthy.html" target="_blank" rel="noopener">history.computer.org</a></p>
+        <p class="ref-item">IEEE Computer Society. (s.d.-c). <i>John von Neumann</i>. Computer Pioneers. <a href="https://history.computer.org/pioneers/von-neumann.html" target="_blank" rel="noopener">history.computer.org</a></p>
+        <p class="ref-item">IEEE Computer Society. (s.d.-d). <i>Kenneth H. Olsen</i>. Computer Pioneers. <a href="https://history.computer.org/pioneers/olsen.html" target="_blank" rel="noopener">history.computer.org</a></p>
+        <p class="ref-item">IEEE Computer Society. (s.d.-e). <i>Maurice Vincent Wilkes</i>. Computer Pioneers. <a href="https://history.computer.org/pioneers/wilkes.html" target="_blank" rel="noopener">history.computer.org</a></p>
+        <p class="ref-item">IEEE Standards Association. (s.d.). <i>Ethernet through the years: Celebrating the technology's 50th year of innovation</i>. <a href="https://standards.ieee.org/beyond-standards/ethernet-50th-anniversary/" target="_blank" rel="noopener">standards.ieee.org</a></p>
+        <p class="ref-item">Internet Hall of Fame. (s.d.-a). <i>Eric Bina</i> [Perfil de indutee]. <a href="https://www.internethalloffame.org/inductee/eric-bina/" target="_blank" rel="noopener">internethalloffame.org</a></p>
+        <p class="ref-item">Internet Hall of Fame. (s.d.-b). <i>Official biography: Tim Berners-Lee</i>. <a href="https://www.internethalloffame.org/official-biography-tim-berners-lee/" target="_blank" rel="noopener">internethalloffame.org</a></p>
+        <p class="ref-item">Internet Hall of Fame. (s.d.-c). <i>Robert Cailliau</i> [Perfil de indutee]. <a href="https://www.internethalloffame.org/inductee/robert-cailliau/" target="_blank" rel="noopener">internethalloffame.org</a></p>
+        <p class="ref-item">Kubernetes. (2024, 6 de junho). <i>10 years of Kubernetes</i>. Kubernetes Blog. <a href="https://kubernetes.io/blog/2024/06/06/10-years-of-kubernetes/" target="_blank" rel="noopener">kubernetes.io</a></p>
+        <p class="ref-item">Major, D., &amp; Minshall, G. (1994). An overview of the NetWare operating system. Em <i>Proceedings of the USENIX Winter 1994 Technical Conference</i>. USENIX Association. <a href="https://www.usenix.org/legacy/publications/library/proceedings/sf94/full_papers/minshall.pdf" target="_blank" rel="noopener">usenix.org</a></p>
+        <p class="ref-item">McCarthy, J. (s.d.). <i>Reminiscences on the history of time sharing</i>. Stanford University. <a href="https://www-formal.stanford.edu/jmc/history/timesharing/timesharing.html" target="_blank" rel="noopener">stanford.edu</a></p>
+        <p class="ref-item">Microsoft. (2002, 18 de janeiro). <i>COM and SOAP pioneer Don Box joins Microsoft</i>. Microsoft Source. <a href="https://news.microsoft.com/source/2002/01/18/com-and-soap-pioneer-don-box-joins-microsoft/" target="_blank" rel="noopener">news.microsoft.com</a></p>
+        <p class="ref-item">Microsoft Azure. (2016, 31 de março). <i>Introducing Azure Functions</i>. Azure Blog. <a href="https://azure.microsoft.com/en-us/blog/introducing-azure-functions/" target="_blank" rel="noopener">azure.microsoft.com</a></p>
+        <p class="ref-item">Multicians.org. (s.d.). <i>Multics history</i>. <a href="https://www.multicians.org/history.html" target="_blank" rel="noopener">multicians.org</a></p>
+        <p class="ref-item">National Center for Supercomputing Applications. (s.d.). <i>NCSA Mosaic</i>. University of Illinois Urbana-Champaign. <a href="https://www.ncsa.illinois.edu/research/project-highlights/ncsa-mosaic/" target="_blank" rel="noopener">ncsa.illinois.edu</a></p>
+        <p class="ref-item">Netflix. (2016). <i>Completing the Netflix cloud migration</i>. About Netflix. <a href="https://about.netflix.com/en/news/completing-the-netflix-cloud-migration" target="_blank" rel="noopener">about.netflix.com</a></p>
+        <p class="ref-item">OpenAI. (2019, 11 de março). <i>OpenAI LP</i>. OpenAI Blog. <a href="https://openai.com/index/openai-lp/" target="_blank" rel="noopener">openai.com</a></p>
+        <p class="ref-item">Oracle Corporation. (s.d.). <i>30 years of innovation: A timeline of Oracle's history</i> [PDF]. Profit Magazine. <a href="https://www.oracle.com/us/corporate/profit/p27anniv-timeline-151918.pdf" target="_blank" rel="noopener">oracle.com</a></p>
+        <p class="ref-item">Salesforce. (s.d.). <i>The history of Salesforce</i>. <a href="https://www.salesforce.com/news/stories/the-history-of-salesforce/" target="_blank" rel="noopener">salesforce.com</a></p>
+        <p class="ref-item">SAP SE. (s.d.-a). <i>History | 1972–1980</i>. About SAP. <a href="https://www.sap.com/about/company/history/1972-1980.html" target="_blank" rel="noopener">sap.com</a></p>
+        <p class="ref-item">SAP SE. (s.d.-b). <i>History | 1991–2000</i>. About SAP. <a href="https://www.sap.com/about/company/history/1991-2000.html" target="_blank" rel="noopener">sap.com</a></p>
+        <p class="ref-item">Seroter, R. (2012, 31 de julho). Netflix unleashes Chaos Monkey as its latest open source tool. <i>InfoQ</i>. <a href="https://www.infoq.com/news/2012/07/chaos-monkey/" target="_blank" rel="noopener">infoq.com</a></p>
+        <p class="ref-item">Stackery. (s.d.). <i>Stackery welcomes Tim Wagner, inventor of AWS Lambda, to board of directors</i>. Stackery Blog. <a href="https://www.stackery.io/blog/tim-wagner-joins-stackery-board/" target="_blank" rel="noopener">stackery.io</a></p>
+        <p class="ref-item">Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, Ł., &amp; Polosukhin, I. (2017). <i>Attention is all you need</i>. arXiv. <a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener">arxiv.org/abs/1706.03762</a></p>
+        <p class="ref-item">Vogels, W. (2006). A conversation with Werner Vogels: Learning from the Amazon technology platform. <i>ACM Queue, 4</i>(4), 14–22. <a href="https://doi.org/10.1145/1142055.1142065" target="_blank" rel="noopener">doi.org/10.1145/1142055.1142065</a></p>
+        <p class="ref-item">Vogels, W. (2024, novembro). <i>AWS Lambda turns 10: A rare look at the doc that started it</i>. All Things Distributed. <a href="https://www.allthingsdistributed.com/2024/11/aws-lambda-turns-10-a-rare-look-at-the-doc-that-started-it.html" target="_blank" rel="noopener">allthingsdistributed.com</a></p>
+        <p class="ref-item">W3C. (2000, 8 de maio). <i>Simple Object Access Protocol (SOAP) 1.1</i> [W3C Note]. <a href="https://www.w3.org/TR/2000/NOTE-SOAP-20000508/" target="_blank" rel="noopener">w3.org</a></p>
+        <p class="ref-item">W3C. (2003, 24 de junho). <i>World Wide Web Consortium issues SOAP Version 1.2 as a W3C Recommendation</i>. <a href="https://www.w3.org/2003/06/soap12-testimonial.html" target="_blank" rel="noopener">w3.org</a></p>
+        <p class="ref-item">Wikipedia contributors. (s.d.-a). <i>AutoGPT</i>. Em <i>Wikipedia</i>. Recuperado em 16 de agosto de 2026, de <a href="https://en.wikipedia.org/wiki/AutoGPT" target="_blank" rel="noopener">en.wikipedia.org/wiki/AutoGPT</a></p>
+        <p class="ref-item">Wikipedia contributors. (s.d.-b). <i>CrewAI</i>. Em <i>Wikipedia</i>. Recuperado em 16 de agosto de 2026, de <a href="https://en.wikipedia.org/wiki/CrewAI" target="_blank" rel="noopener">en.wikipedia.org/wiki/CrewAI</a></p>
+        <p class="ref-item">Wikipedia contributors. (s.d.-c). <i>LangChain</i>. Em <i>Wikipedia</i>. Recuperado em 16 de agosto de 2026, de <a href="https://en.wikipedia.org/wiki/LangChain" target="_blank" rel="noopener">en.wikipedia.org/wiki/LangChain</a></p>
+        <p class="ref-item">Wu, Q., Bansal, G., Zhang, J., Wu, Y., Li, B., Zhu, E., Jiang, L., Zhang, X., Zhang, S., Liu, J., Awadallah, A. H., White, R. W., Burger, D., &amp; Wang, C. (2023). <i>AutoGen: Enabling next-gen LLM applications via multi-agent conversation</i>. arXiv. <a href="https://arxiv.org/abs/2308.08155" target="_blank" rel="noopener">arxiv.org/abs/2308.08155</a></p>
+        <p class="ref-item">Yao, S., &amp; Cao, Y. (2022, 8 de novembro). <i>ReAct: Synergizing reasoning and acting in language models</i> [Post de blog]. Google Research. <a href="https://research.google/blog/react-synergizing-reasoning-and-acting-in-language-models/" target="_blank" rel="noopener">research.google</a></p>
+        <p class="ref-item">Yao, S., Zhao, J., Yu, D., Du, N., Shafran, I., Narasimhan, K., &amp; Cao, Y. (2022). <i>ReAct: Synergizing reasoning and acting in language models</i>. arXiv. <a href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener">arxiv.org/abs/2210.03629</a></p>
+      </div>
+    </div>
+    <div class="ref-toggle-wrap"><button class="era-toggle" id="refToggle">Mostrar todas as referências <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button></div>
+  </section>
+
+  <footer>
+    <p>Dashboard elaborado para fins acadêmicos e didáticos. Linguagem visual "Liquid Glass" inspirada no material introduzido pela Apple em junho de 2025 (Apple, 2025), reimplementada em CSS puro sem qualquer dependência de código proprietário.</p>
+    <p>Paleta categórica de oito matizes validada segundo metodologia de acessibilidade cromática (contraste e separação para daltonismo). Tipografia: família IBM Plex (SIL Open Font License).</p>
+    <p>Gerado em 16 de agosto de 2026 · uso educacional · verifique sempre as fontes primárias antes de citar academicamente.</p>
+  </footer>
+
+</main>
+
+<button class="top-btn glass" id="topBtn" aria-label="Voltar ao topo"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="m18 15-6-6-6 6"/></svg></button>
+
+<script>
+(function(){
+  "use strict";
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---- specular highlight follows pointer on glass cards ---- */
+  if(!reduceMotion){
+    document.querySelectorAll('.glass').forEach(function(el){
+      el.addEventListener('pointermove', function(e){
+        var r = el.getBoundingClientRect();
+        el.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
+        el.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%');
+      });
+    });
+  }
+
+  /* ---- nav chip + mini-timeline smooth scroll ---- */
+  function goTo(id){
+    var t = document.getElementById(id);
+    if(t){ t.scrollIntoView({behavior: reduceMotion ? 'auto' : 'smooth', block:'start'}); }
+  }
+  document.querySelectorAll('[data-target]').forEach(function(el){
+    el.addEventListener('click', function(){ goTo(el.getAttribute('data-target')); });
+  });
+
+  /* ---- scroll-spy active chip ---- */
+  var chips = Array.prototype.slice.call(document.querySelectorAll('.nav-chip'));
+  var eras = Array.prototype.slice.call(document.querySelectorAll('.era'));
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){
+          var id = entry.target.id;
+          chips.forEach(function(c){ c.classList.toggle('active', c.getAttribute('data-target') === id); });
+        }
+      });
+    }, {rootMargin:'-40% 0px -50% 0px', threshold:0});
+    eras.forEach(function(e){ io.observe(e); });
+  }
+
+  /* ---- expand / collapse per era ---- */
+  document.querySelectorAll('.era-toggle').forEach(function(btn){
+    if(btn.id === 'refToggle') return;
+    btn.addEventListener('click', function(){
+      var era = btn.closest('.era');
+      var expanded = era.classList.toggle('expanded');
+      btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      btn.firstChild.textContent = expanded ? 'Ocultar detalhes ' : 'Ver sistemas, cientistas e organizações ';
+    });
+  });
+  document.getElementById('expandAllBtn').addEventListener('click', function(){
+    var anyCollapsed = eras.some(function(e){ return !e.classList.contains('expanded'); });
+    eras.forEach(function(e){
+      e.classList.toggle('expanded', anyCollapsed);
+      var b = e.querySelector('.era-toggle');
+      b.setAttribute('aria-expanded', anyCollapsed ? 'true' : 'false');
+      b.firstChild.textContent = anyCollapsed ? 'Ocultar detalhes ' : 'Ver sistemas, cientistas e organizações ';
+    });
+    this.textContent = anyCollapsed ? 'Recolher todas as eras' : 'Expandir todas as eras';
+  });
+
+  /* ---- references toggle ---- */
+  var refBtn = document.getElementById('refToggle');
+  var refList = document.getElementById('refList');
+  refBtn.addEventListener('click', function(){
+    var open = refList.classList.toggle('open');
+    refBtn.childNodes[0].textContent = open ? 'Recolher referências ' : 'Mostrar todas as referências ';
+  });
+
+  /* ---- org filter ---- */
+  document.querySelectorAll('[data-org-filter]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('[data-org-filter]').forEach(function(b){ b.classList.remove('on'); });
+      btn.classList.add('on');
+      var f = btn.getAttribute('data-org-filter');
+      document.querySelectorAll('.org').forEach(function(org){
+        var match = (f === 'all') || (org.getAttribute('data-org') === f);
+        org.style.display = match ? 'inline-flex' : 'none';
+      });
+    });
+  });
+
+  /* ---- search filter (accent-insensitive) across whole eras ---- */
+  function normalize(s){
+    return (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+  }
+  var searchInput = document.getElementById('searchInput');
+  searchInput.addEventListener('input', function(){
+    var q = normalize(searchInput.value.trim());
+    eras.forEach(function(era){
+      if(!q){ era.classList.remove('hidden-by-search'); return; }
+      var hay = normalize(era.textContent);
+      var hit = hay.indexOf(q) !== -1;
+      era.classList.toggle('hidden-by-search', !hit);
+      if(hit && q.length > 1){ era.classList.add('expanded'); }
+    });
+  });
+
+  /* ---- stat counters ---- */
+  var counted = false;
+  function animateCounters(){
+    if(counted) return; counted = true;
+    document.querySelectorAll('.stat-tile .num').forEach(function(el){
+      var target = parseInt(el.getAttribute('data-count'), 10) || 0;
+      if(reduceMotion){ el.textContent = target; return; }
+      var start = 0, dur = 1100, t0 = null;
+      function step(ts){
+        if(!t0) t0 = ts;
+        var p = Math.min(1, (ts - t0) / dur);
+        el.textContent = Math.floor(p * (target - start) + start);
+        if(p < 1) requestAnimationFrame(step); else el.textContent = target;
+      }
+      requestAnimationFrame(step);
+    });
+  }
+  if('IntersectionObserver' in window){
+    var statObs = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){ if(entry.isIntersecting){ animateCounters(); statObs.disconnect(); } });
+    }, {threshold:.4});
+    var statsEl = document.querySelector('.stats');
+    if(statsEl) statObs.observe(statsEl);
+  } else { animateCounters(); }
+
+  /* ---- back to top ---- */
+  var topBtn = document.getElementById('topBtn');
+  window.addEventListener('scroll', function(){
+    topBtn.classList.toggle('show', window.scrollY > 700);
+  }, {passive:true});
+  topBtn.addEventListener('click', function(){
+    window.scrollTo({top:0, behavior: reduceMotion ? 'auto':'smooth'});
+  });
+})();
+</script>
+</body>
+</html>
